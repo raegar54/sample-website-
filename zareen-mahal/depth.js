@@ -10,6 +10,8 @@
     setTimeout(end, 3300);
   } else gate.remove();
 
+  const soon = (el, margin, go) => { const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); go(); } }, { rootMargin: margin }); near.observe(el); };
+
   // The way in: a 3D palace across the lake, then its courtyard. Without 3D, both are simply photos, one after the other.
   const arrive = $('.arrive'), view = $('.palace'), pics = window.Photos?.ok && location.protocol !== 'file:'; let along = 0;
   if (!calm && pics) {
@@ -24,7 +26,7 @@
     addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake); along = goal(); show(along);
     $('#enter').onclick = e => { e.preventDefault(); const from = scrollY, to = arrive.offsetTop + (arrive.offsetHeight - innerHeight) * .72, t0 = performance.now(); let on = true; const stop = () => { on = false; }; for (const n of ['wheel', 'touchstart', 'keydown']) addEventListener(n, stop, { once: true, passive: true });
       const go = now => { if (!on) return; const k = cut((now - t0) / 7500); scrollTo({ top: from + (to - from) * k * k * (3 - 2 * k), behavior: 'instant' }); if (k < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); };
-    import('./palace.js').then(m => m.start(view, () => along)).catch(e => console.info('3D palace not available, showing the photo:', e.message));
+    soon(arrive, '0px', () => import('./palace.js').then(m => m.start(view, () => along)).catch(e => console.info('3D palace not available, showing the photo:', e.message))); // never on the table page
   }
 
   if (!calm) {
@@ -55,7 +57,7 @@
   }
 
   // The restaurants become a hall to walk through
-  const dine = $('#dine'), soon = (el, margin, go) => { const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); go(); } }, { rootMargin: margin }); near.observe(el); };
+  const dine = $('#dine');
   if (pics) {
     dine.classList.add('walk'); // sized from the start, so nothing jumps when the 3D arrives
     soon(dine, '1200px', () => import('./hall.js').then(m => m.start(dine)).catch(e => { dine.classList.remove('walk', 'is3d'); console.info('3D hall not available, showing photos:', e.message); }));

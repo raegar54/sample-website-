@@ -14,7 +14,10 @@ Plain HTML, CSS and JavaScript, no build step. Run `python3 -m http.server` and 
 | `depth.js` | Palace doors, moving layers and turning photos |
 | `scene.js` | The 3D table card and phone (three.js) |
 | `photos.js` | Real depth in every photo. Uses the maps in `img/depth/` |
-| `hall.js` | The palace hall you walk through in the restaurants section |
+| `palace.js` | The 3D night palace and gate at the top of the page |
+| `hall.js` | The kitchen tour: moves by itself and lights up what each line describes |
+| `site.js` | Rooms, occasions, menu filters, booking form |
+| `smooth.js` | Softer mouse-wheel scrolling |
 | `forms.js` | Shapes shared by the 3D table and hall |
 | `cards.html` | Staff page: print QR cards, write NFC tags (Chrome on Android) |
 
@@ -58,10 +61,11 @@ Without the server, the hosted preview shares orders only between people who may
 1. Choose the domain first, then print the cards: each QR code contains the address.
 2. Anyone who has a table's address can open it from anywhere, so staff should glance at the table before cooking, and use Cancel if nobody is there.
 3. The bill on the phone is not a GST tax invoice. Issue that from the billing system, and set the right `taxRate` with the client's accountant.
-4. Replace the fictional name, menu, allergens, prices, links, Wi-Fi and photos. The kitchen must confirm all allergen information.
+4. The safety and insurance section is sample text. Publish only what the hotel really provides, with its insurer's name, limits and terms. The same goes for free stays, transfers and wedding capacities.
+5. Replace the fictional name, menu, allergens, prices, links, Wi-Fi and photos. The kitchen must confirm all allergen information.
 
-Photos: [Unsplash](https://unsplash.com/license). Fonts: Marcellus, Mulish, Rozha One (OFL). QR: qrcode-generator (MIT). 3D: three.js (MIT). Depth maps: made with Depth Anything V2 Small (Apache 2.0). The 3D parts switch off for visitors who ask for reduced motion or data saving, and on devices without WebGL 2. The table page never loads them.
+Photos: [Unsplash](https://unsplash.com/license) and [Pexels](https://www.pexels.com/license/). Fonts: Marcellus, Mulish, Rozha One (OFL). QR: qrcode-generator (MIT). 3D: three.js (MIT). Depth maps: made with Depth Anything V2 Small (Apache 2.0). The 3D parts switch off for visitors who ask for reduced motion or data saving, and on devices without WebGL 2. The table page never loads them.
 
 ## Changing a photo
 
-Each photo in `img/` has a depth map with the same name in `img/depth/` (white is near, black is far). If you replace a photo, make a new depth map with any depth-estimation tool and save it under the same name. A photo without a map shows flat. The three restaurant photos must have one, or the hall falls back to normal photos.
+Each photo in `img/` has a depth map with the same name in `img/depth/` (white is near, black is far). If you replace a restaurant photo, also adjust the `NOTICE` positions at the top of `hall.js`, which say where the light falls. If you replace any photo, make a new depth map with any depth-estimation tool and save it under the same name. A photo without a map shows flat. The three restaurant photos must have one, or the hall falls back to normal photos.
