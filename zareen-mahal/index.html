@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zareen Mahal</title>
+<meta name="claude:search" content="A concept website for a fictional Indian palace hotel with a fine-dining restaurant, garden café and rooftop bar. Visitors explore suites, interiors and a detailed photographic menu, and try table ordering: scanning a QR code or tapping an NFC card opens a phone page to order, call a steward and find social links. Garnet, rose plaster and marigold styling.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A palace hotel with a fine-dining restaurant, a garden café and a rooftop bar.">
+<meta name="theme-color" content="#3a0b1c">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <clipPath id="arch" clipPathUnits="objectBoundingBox"><path d="M0,1V.34Q0,.22 .1,.215Q.105,.115 .25,.11Q.29,.035 .5,0Q.71,.035 .75,.11Q.895,.115 .9,.215Q1,.22 1,.34V1Z"/></clipPath>
+</svg>
+
+<div id="site">
+<header class="nav" id="nav">
+  <a class="logo" href="#top">Zareen Mahal</a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
+  <nav id="links" aria-label="Primary">
+    <a href="#stay">Stay</a><a href="#dine">Dine</a><a href="#menu">Menu</a><a href="#table">Order at table</a><a href="#moments">Moments</a>
+    <a class="btn" href="#reserve">Reserve</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <img src="img/hero.jpg" alt="The palace pavilion lit at dusk, reflected in its pool">
+  <div class="hero-in">
+    <h1>Zareen Mahal</h1>
+    <p>A palace to stay in, three kitchens to linger in.</p>
+    <div class="row"><a class="btn" href="#reserve">Reserve your stay</a><a class="btn line" href="#menu">See the menu</a></div>
+  </div>
+</section>
+
+<section class="intro">
+  <div class="arch rise"><img src="img/arch.jpg" alt="White vaulted passage of repeating arches" loading="lazy"></div>
+  <div class="rise">
+    <p class="hindi" lang="hi">ज़रीन महल</p>
+    <h2>The name means golden palace. The gold is in the evenings.</h2>
+    <p>Lamps are lit by hand at sundown, the courtyard fills with the smell of the tandoor, and someone already knows how you take your tea.</p>
+    <p>Come for a week in a suite, a seven-o'clock table, or one very good coffee under the trees. The welcome is the same.</p>
+  </div>
+</section>
+
+<section class="stay" id="stay">
+  <div class="head rise"><h2>Rooms and suites</h2><p>Carved timber, cool stone and linen washed until it is soft. Breakfast at Gulmohar is included with every room.</p></div>
+  <div class="rooms" id="rooms" tabindex="0" aria-label="Rooms, scroll sideways"></div>
+  <div class="row arrows"><button class="round" id="prev" aria-label="Previous room">←</button><button class="round" id="next" aria-label="Next room">→</button></div>
+</section>
+
+<section class="dine" id="dine">
+  <div class="head rise"><h2>Three kitchens under one roof</h2></div>
+  <article class="venue rise">
+    <img src="img/dastaan.jpg" alt="Dastaan dining room with red leather seating, copper hood and open kitchen" loading="lazy">
+    <div><h3>Dastaan</h3><p class="kind">Fine dining</p><p>The royal kitchens of Awadh and Hyderabad, cooked in front of you on charcoal and clay.</p>
+      <dl><dt>Look up</dt><dd>The hammered-copper hood over the open kitchen</dd><dt>Sit in</dt><dd>Garnet leather banquettes, spaced for quiet conversation</dd><dt>Ask for</dt><dd>The corner table facing the tandoor</dd></dl></div>
+  </article>
+  <article class="venue flip rise">
+    <img src="img/gulmohar.jpg" alt="Gulmohar café under a glass roof with hanging plants" loading="lazy">
+    <div><h3>Gulmohar</h3><p class="kind">Garden café</p><p>Estate coffee, warm pastry and bazaar plates beneath a glass roof full of green.</p>
+      <dl><dt>Look up</dt><dd>Honeycomb timber frames and hand-woven cane lamps</dd><dt>Sit in</dt><dd>Bentwood chairs on terracotta tile</dd><dt>Ask for</dt><dd>The table behind the big fern, before ten</dd></dl></div>
+  </article>
+  <article class="venue rise">
+    <img src="img/saanjh.jpg" alt="Saanjh terrace overlooking the water at sunset" loading="lazy">
+    <div><h3>Saanjh</h3><p class="kind">Rooftop bar</p><p>Named for the hour between day and night, which is exactly when you should arrive.</p>
+      <dl><dt>Look up</dt><dd>A sail canopy that opens to the stars</dd><dt>Sit in</dt><dd>Pale chairs along the water-side rail</dd><dt>Ask for</dt><dd>Anything smoked, just before sunset</dd></dl></div>
+  </article>
+</section>
+
+<section class="menu" id="menu">
+  <div class="head rise"><h2>The menu, in full</h2><p>Touch any dish for its ingredients, allergens, spice and the drink we would pour with it.</p></div>
+  <div class="feature rise" id="feature"></div>
+  <div class="bar"><div class="chips" id="venueTabs" role="group" aria-label="Venue"></div>
+    <label class="check"><input type="checkbox" id="vegOnly"> Vegetarian only</label></div>
+  <div id="menuList"></div>
+  <p class="small">Sample menu and prices in rupees, before taxes.</p>
+</section>
+
+<section class="tap" id="table">
+  <div class="tap-text rise">
+    <h2>Sit down. Tap. Dinner is on its way.</h2>
+    <p>Every table carries a small brass card. Hold a phone to it, or scan the code, and the table's own page opens. There is no app to install.</p>
+    <ul class="ticks"><li>Full photo menu, with orders tied to the table number</li><li>Call a steward, ask for water or request the bill</li><li>Instagram, Facebook, website, reviews and Wi-Fi in one place</li></ul>
+    <label class="field">Try it as table <select id="tableNo"></select></label>
+    <div class="row"><button class="btn" id="tapBtn">Tap phone to card</button><a class="btn line" id="openTable" href="#table-7">Open table page</a></div>
+    <p class="small">You can also scan the code on this card with your own phone.</p>
+  </div>
+  <div class="stage" id="stage">
+    <div class="tent"><p class="tent-name">Zareen Mahal</p><div class="qr" id="qr"></div><p class="tent-no">Table <b id="tentNo">7</b></p><p class="tent-how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a7 7 0 0 1 0 7M10 6a11 11 0 0 1 0 12M14 3.5a15 15 0 0 1 0 17"/></svg>Tap or scan to order</p></div>
+    <div class="phone" aria-hidden="true"><div class="screen"><img src="img/dastaan.jpg" alt="" loading="lazy"><div class="pop"><b>Zareen Mahal</b><span>Welcome to table <i id="popNo">7</i></span><em>Order from this table</em><small>Instagram · Facebook · Website</small></div></div></div>
+  </div>
+</section>
+
+<section class="moments" id="moments">
+  <div class="head rise"><h2>Between meals</h2></div>
+  <div class="trio">
+    <figure class="rise"><img src="img/pool.jpg" alt="Palm-lined pool at twilight" loading="lazy"><figcaption><h3>The palm pool</h3>Heated through winter, open from six in the morning.</figcaption></figure>
+    <figure class="rise"><img src="img/spa.jpg" alt="Warm oil poured for a massage" loading="lazy"><figcaption><h3>Abhyanga spa</h3>Ninety minutes of warm sesame oil and four practised hands.</figcaption></figure>
+    <figure class="rise"><img src="img/wedding.jpg" alt="Long wedding table dressed with flowers" loading="lazy"><figcaption><h3>Weddings</h3>Courtyard ceremonies for thirty, or lawn feasts for four hundred.</figcaption></figure>
+  </div>
+</section>
+
+<section class="reserve" id="reserve">
+  <img src="img/plating.jpg" alt="A plated course set down at a candlelit table" loading="lazy">
+  <form id="book">
+    <h2>Reserve</h2>
+    <label class="field wide">I would like<select id="b-what"><option>A room or suite</option><option>A table at Dastaan</option><option>A table at Gulmohar</option><option>A table at Saanjh</option><option>To plan a celebration</option></select></label>
+    <label class="field">Name<input id="b-name" autocomplete="name" required></label>
+    <label class="field">Phone<input id="b-phone" type="tel" autocomplete="tel" pattern="[0-9+\-\s]{7,16}" title="7 to 16 digits" required></label>
+    <label class="field">Date<input id="b-date" type="date" required></label>
+    <label class="field">Guests<input id="b-guests" type="number" min="1" max="400" value="2" required></label>
+    <button class="btn wide">Send request</button>
+    <p class="wide" id="bookMsg" role="status"></p>
+  </form>
+</section>
+</main>
+
+<footer>
+  <p class="hindi" lang="hi">ज़रीन महल</p>
+  <div class="foot"><p>1 Palace Road, Your City 000000<br><span id="footPhone"></span></p><p id="footLinks"></p><p>Concept website. The hotel, menu and contact details are fictional.</p></div>
+</footer>
+</div>
+
+<div id="tableView" hidden>
+  <header class="t-top"><img src="img/dastaan.jpg" alt=""><div><p>Zareen Mahal</p><h1>Table <span id="tNo"></span></h1></div><button class="t-close" id="tExit">Hotel site</button></header>
+  <div class="t-help"><button data-call="A steward is on the way">Call steward</button><button data-call="Water is on the way">Water</button><button data-call="Your bill is being prepared">Get bill</button></div>
+  <div id="tStatus" hidden></div>
+  <div class="t-sticky"><input id="tSearch" type="search" placeholder="Search dishes or ingredients" aria-label="Search dishes"><div class="chips" id="tChips"></div></div>
+  <div id="tList"></div>
+  <section class="t-connect"><h2>Stay in touch</h2><div class="links" id="tLinks"></div><div class="wifi" id="tWifi"></div></section>
+  <button class="cartbar" id="cartBar" hidden></button>
+</div>
+
+<dialog id="dish" aria-label="Dish details"></dialog>
+<dialog id="welcome" aria-label="Welcome"></dialog>
+<dialog id="cart" aria-label="Your order">
+  <button class="x" data-close aria-label="Close">×</button><h2>Your order</h2>
+  <div id="cartLines"></div>
+  <label class="field">Note for the kitchen<textarea id="cartNote" rows="2" maxlength="300" placeholder="Allergies, less spice, birthday candle"></textarea></label>
+  <div id="cartSum"></div>
+  <button class="btn" id="placeBtn">Send to kitchen</button><p class="small" id="cartMsg" role="status"></p>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="vendor/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="menu.js"></script>
+<script src="site.js"></script>
+<script src="table.js"></script>
+<!-- Keeps typed form values when the hosted preview updates -->
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

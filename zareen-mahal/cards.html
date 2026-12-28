@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Table cards</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="styles.css">
+<style>
+body{padding:24px}.tools{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin:20px 0}.tools .field:first-child{flex:1 1 320px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.c{background:var(--garnet);color:var(--rose);border-radius:14px;padding:26px 18px;display:grid;gap:12px;justify-items:center;text-align:center;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.c h2{font-size:24px}.c .no{font:30px var(--head);color:var(--gold)}.c button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid;background:none}
+@media print{.noprint{display:none!important}body{padding:0}#cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="noprint"><h1>Table cards</h1><p>Set the site's public address, print the cards, and write the same address to each table's NFC tag.</p>
+<div class="tools"><label class="field">Public address<input id="url" type="url"></label><button class="btn" id="print">Print cards</button></div><p id="nfcNote" role="status"></p></div>
+<div id="cards"></div>
+<script src="vendor/qrcode.js"></script><script src="config.js"></script>
+<script>
+{
+  const q = s => document.querySelector(s), nfc = 'NDEFReader' in window;
+  q('#url').value = tableUrl(1).split('#')[0];
+  q('#nfcNote').textContent = nfc ? 'Press "Write NFC tag", then hold a blank tag to the back of this phone.' : 'To write tags here, open this page in Chrome on an Android phone. Any NFC writing app also works: write each table\'s address as a URL.';
+  const draw = () => {
+    HOTEL.siteUrl = q('#url').value.trim();
+    q('#cards').innerHTML = Array.from({ length: HOTEL.tables }, (_, i) => `<div class="c"><h2>${HOTEL.name}</h2><div class="qr">${qrSvg(tableUrl(i + 1))}</div><p class="no">Table ${i + 1}</p><p>Tap or scan to order</p>${nfc ? `<button class="noprint" data-n="${i + 1}">Write NFC tag</button>` : ''}</div>`).join('');
+  };
+  q('#url').oninput = draw; draw();
+  q('#print').onclick = () => print();
+  q('#cards').onclick = async e => {
+    const n = e.target.dataset.n; if (!n) return;
+    q('#nfcNote').textContent = `Hold the tag for table ${n} to the phone.`;
+    try { await new NDEFReader().write({ records: [{ recordType: 'url', data: tableUrl(n) }] }); q('#nfcNote').textContent = `Table ${n} is written.`; }
+    catch (err) { q('#nfcNote').textContent = `Table ${n} was not written: ${err.message}`; }
+  };
+}
+</script>
+</body>
+</html>
