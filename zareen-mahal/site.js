@@ -19,11 +19,12 @@ $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d 
 // Dish details, shared by the website and the table page
 function showDish(id, extra = '') {
   const d = byId(id), v = VENUES.find(v => v.id === d.venue);
-  $('#dish').innerHTML = `<button class="x" data-close aria-label="Close">×</button><div class="ph"><img src="img/${d.img}.jpg" alt="${d.name}"></div>
+  $('#dish').innerHTML = `<button class="x" data-close aria-label="Close">×</button><div class="ph pic" data-drag data-depth=".05"><img src="img/${d.img}.jpg" alt="${d.name}"></div>
     <div class="in"><h2>${d.name}</h2><p>${d.text}</p><p class="price">${inr(d.price)}</p>
     <dl><dt>Type</dt><dd>${mark(d)}${dietName[d.diet]}${d.alcohol ? ', contains alcohol' : ''}</dd><dt>Made with</dt><dd>${d.made}</dd>
     <dt>Allergens</dt><dd>${d.allergens.join(', ') || 'None listed'}</dd><dt>Spice</dt><dd>${['None', 'Mild', 'Medium', 'Hot'][d.spice]}</dd>
     <dt>Portion</dt><dd>${d.serves}, about ${d.mins} minutes</dd><dt>Pair with</dt><dd>${d.pair}</dd><dt>Served at</dt><dd>${v.name}</dd></dl>${extra}</div>`;
+  if (document.body.dataset.view === 'site') window.Photos?.scan($('#dish'));
   $('#dish').showModal();
   $('#dish').scrollTop = 0;
 }
@@ -48,21 +49,23 @@ function showDish(id, extra = '') {
     ['room-sky', 'Sky Residence', 'One open floor with a glass bathing room, a lounge and windows on three sides.', '120 m²', 'Skyline', 68000]
   ];
   const rooms = $('#rooms');
-  rooms.innerHTML = ROOMS.map(([img, name, text, size, view, price]) => `<article class="room"><div class="ph"><img src="img/${img}.jpg" alt="${name}" loading="lazy"></div><h3>${name}</h3><p>${text}</p><dl><div><dt>Size</dt><dd>${size}</dd></div><div><dt>View</dt><dd>${view}</dd></div><div><dt>From</dt><dd>${inr(price)} a night</dd></div></dl></article>`).join('');
+  rooms.innerHTML = ROOMS.map(([img, name, text, size, view, price]) => `<article class="room"><div class="ph pic"><img src="img/${img}.jpg" alt="${name}" loading="lazy"></div><h3>${name}</h3><p>${text}</p><dl><div><dt>Size</dt><dd>${size}</dd></div><div><dt>View</dt><dd>${view}</dd></div><div><dt>From</dt><dd>${inr(price)} a night</dd></div></dl></article>`).join('');
   const go = dir => rooms.scrollBy({ left: dir * (rooms.firstElementChild.offsetWidth + 24), behavior: 'smooth' });
   $('#prev').onclick = () => go(-1); $('#next').onclick = () => go(1);
   rooms.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); go(k); } });
 
   // Menu
   const star = byId('thali');
-  $('#feature').innerHTML = `<img src="img/${star.img}.jpg" alt="${star.name}" loading="lazy"><div><h3>${star.name}</h3><p>${star.text}</p><button class="btn" data-dish="${star.id}">${inr(star.price)}, see what is on it</button></div>`;
+  $('#feature').innerHTML = `<div class="pic" data-depth=".05"><img src="img/${star.img}.jpg" alt="${star.name}" loading="lazy"></div><div class="f-text"><h3>${star.name}</h3><p>${star.text}</p><button class="btn" data-dish="${star.id}">${inr(star.price)}, see what is on it</button></div>`;
   let venue = 'dastaan';
   const drawMenu = () => {
     $('#venueTabs').innerHTML = VENUES.map(v => `<button data-venue="${v.id}" aria-pressed="${v.id === venue}">${v.name}</button>`).join('');
     const list = MENU.filter(d => d.venue === venue && (!$('#vegOnly').checked || d.diet === 'veg'));
     const v = VENUES.find(v => v.id === venue);
-    $('#menuList').innerHTML = `<p>${v.kind}, open ${v.hours}</p>` + [...new Set(list.map(d => d.course))].map(c => `<h3 class="course">${c}</h3><div class="dishes">${list.filter(d => d.course === c).map(d => `<button class="dish" data-dish="${d.id}"><img src="img/${d.img}.jpg" alt="" loading="lazy"><span><b>${mark(d)}${d.name}</b>${d.text}</span><strong>${inr(d.price)}</strong></button>`).join('')}</div>`).join('');
+    $('#menuList').innerHTML = `<p>${v.kind}, open ${v.hours}</p>` + [...new Set(list.map(d => d.course))].map(c => `<h3 class="course">${c}</h3><div class="dishes">${list.filter(d => d.course === c).map(d => `<button class="dish" data-dish="${d.id}"><i class="pic" data-depth=".09"><img src="img/${d.img}.jpg" alt="" loading="lazy"></i><span><b>${mark(d)}${d.name}</b>${d.text}</span><strong>${inr(d.price)}</strong></button>`).join('')}</div>`).join('');
+    window.Photos?.scan($('#menuList'));
   };
+  $$('[data-show]').forEach(a => a.addEventListener('click', () => { venue = a.dataset.show; drawMenu(); }));
   $('#menu').addEventListener('click', e => {
     const t = e.target.closest('[data-venue]'), d = e.target.closest('[data-dish]');
     if (t) { venue = t.dataset.venue; drawMenu(); $(`[data-venue=${venue}]`).focus(); }

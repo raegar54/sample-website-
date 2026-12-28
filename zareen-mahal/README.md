@@ -13,6 +13,9 @@ Plain HTML, CSS and JavaScript, no build step. Run `python3 -m http.server` and 
 | `server.js` | Small server for real use: receives orders, protects the kitchen with a PIN |
 | `depth.js` | Palace doors, moving layers and turning photos |
 | `scene.js` | The 3D table card and phone (three.js) |
+| `photos.js` | Real depth in every photo. Uses the maps in `img/depth/` |
+| `hall.js` | The palace hall you walk through in the restaurants section |
+| `forms.js` | Shapes shared by the 3D table and hall |
 | `cards.html` | Staff page: print QR cards, write NFC tags (Chrome on Android) |
 
 ## How table ordering works
@@ -57,4 +60,8 @@ Without the server, the hosted preview shares orders only between people who may
 3. The bill on the phone is not a GST tax invoice. Issue that from the billing system, and set the right `taxRate` with the client's accountant.
 4. Replace the fictional name, menu, allergens, prices, links, Wi-Fi and photos. The kitchen must confirm all allergen information.
 
-Photos: [Unsplash](https://unsplash.com/license). Fonts: Marcellus, Mulish, Rozha One (OFL). QR: qrcode-generator (MIT). 3D: three.js (MIT). The 3D parts switch off for visitors who ask for reduced motion or data saving, and on devices without WebGL 2. The table page never loads them.
+Photos: [Unsplash](https://unsplash.com/license). Fonts: Marcellus, Mulish, Rozha One (OFL). QR: qrcode-generator (MIT). 3D: three.js (MIT). Depth maps: made with Depth Anything V2 Small (Apache 2.0). The 3D parts switch off for visitors who ask for reduced motion or data saving, and on devices without WebGL 2. The table page never loads them.
+
+## Changing a photo
+
+Each photo in `img/` has a depth map with the same name in `img/depth/` (white is near, black is far). If you replace a photo, make a new depth map with any depth-estimation tool and save it under the same name. A photo without a map shows flat. The three restaurant photos must have one, or the hall falls back to normal photos.

@@ -2,28 +2,13 @@
 import * as T from './vendor/three.js';
 import { RoomEnvironment } from './vendor/room-light.js';
 
-const GARNET = '#4a0a24', GOLD = '#ffb340', ROSE = '#f3dcd6', INK = '#2a0a15';
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t);
-const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+import { GARNET, GOLD, ROSE, INK, clamp, ease, image, archShape, face, runner } from './forms.js';
 
-function archShape(w, h) {
-  const s = new T.Shape(), x = v => (v - .5) * w, y = v => (1 - v) * h;
-  s.moveTo(x(0), y(1)); s.lineTo(x(0), y(.34));
-  for (const [a, b, c, d] of [[0, .22, .1, .215], [.105, .115, .25, .11], [.29, .035, .5, 0], [.71, .035, .75, .11], [.895, .115, .9, .215], [1, .22, 1, .34]]) s.quadraticCurveTo(x(a), y(b), x(c), y(d));
-  s.lineTo(x(1), y(1)); s.closePath();
-  return s;
-}
 function roundRect(w, h, r) {
   const s = new T.Shape(), a = w / 2, b = h / 2;
   s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b);
   s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b);
   return s;
-}
-// A flat shape whose texture covers it exactly
-function face(shape, w, h, y0) {
-  const g = new T.ShapeGeometry(shape, 24), p = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + .5, (p.getY(i) - y0) / h);
-  return g;
 }
 function canvasTexture(w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -106,14 +91,14 @@ export async function start(host, first) {
     return image('data:image/svg+xml,' + encodeURIComponent(svg)).then(i => {
       if (table !== n) return;
       code.ctx.fillStyle = '#fff'; code.ctx.fillRect(0, 0, 640, 640); code.ctx.imageSmoothingEnabled = false; code.ctx.drawImage(i, 44, 44, 552, 552);
-      code.t.needsUpdate = true; if (!running) frame(0);
+      code.t.needsUpdate = true; if (!loop?.on) frame(0);
     });
   }
 
   // Resting and tapping poses for the phone
   const rest = { p: new T.Vector3(1.12, 1.3, .7), r: new T.Euler(-.12, -.42, -.13) }, near = { p: new T.Vector3(.12, 1.42, .72), r: new T.Euler(-.08, .12, .1) };
   const qa = new T.Quaternion().setFromEuler(rest.r), qb = new T.Quaternion().setFromEuler(near.r);
-  let turn = 0, tilt = 0, goalTurn = 0, goalTilt = 0, held = false, tapAt = -1, clock = 0, last = 0, running = false, raf = 0, frames = 0, since = 0, eased = false;
+  let turn = 0, tilt = 0, goalTurn = 0, goalTilt = 0, held = false, tapAt = -1, clock = 0, last = 0, loop = null;
   function frame(now) {
     const dt = clamp((now - last) / 1000, 0, .05); last = now; clock += dt;
     if (!held) { goalTurn *= Math.exp(-dt * .5); goalTilt *= Math.exp(-dt * .8); } // drifts back so the code can be scanned
@@ -125,17 +110,14 @@ export async function start(host, first) {
     drawScreen(t < .75 ? 0 : Math.round(ease(clamp((t - .75) / .45, 0, 1)) * 60) / 60);
     waves.forEach((w, i) => { const q = (t - .55 - i * .2) / .9, on = q > 0 && q < 1; w.visible = on; if (on) { w.position.set(-.1, 1.35, .5 + q * .5); w.scale.setScalar(.8 + q * 2.6); w.material.opacity = (1 - q) * .95; } });
     gl.render(scene, cam);
-    if (running && !eased && ++frames === 60) { if (performance.now() - since > 2400) { eased = true; gl.setPixelRatio(1); size(); } frames = 0; since = performance.now(); } // slower than 25 a second: draw fewer pixels
-    if (running) raf = requestAnimationFrame(frame);
   }
-  const wake = on => { if (on === running) return; running = on; cancelAnimationFrame(raf); if (on) { last = since = performance.now(); frames = 0; raf = requestAnimationFrame(frame); } };
 
   function size() {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
     gl.setSize(w, h, false); cam.aspect = w / h;
     const d = Math.max(6.1, 2.42 / (Math.tan(Math.PI * 16 / 180) * cam.aspect)); // whole table in view on narrow phones
     cam.position.set(0, 1.2 + d * .24, d); cam.lookAt(0, 1.02, 0); cam.updateProjectionMatrix();
-    if (!running) frame(last);
+    if (!loop?.on) frame(last);
   }
 
   const el = gl.domElement; el.tabIndex = 0; el.setAttribute('role', 'img'); el.setAttribute('aria-label', '3D table card and phone. Use the left and right arrow keys to turn it.');
@@ -144,15 +126,12 @@ export async function start(host, first) {
   el.addEventListener('pointermove', e => { if (!held) return; goalTurn = clamp(from[2] + (e.clientX - from[0]) * .009, -3.2, 3.2); if (e.pointerType === 'mouse') goalTilt = clamp(from[3] + (e.clientY - from[1]) * .004, -.15, .5); });
   for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
   el.addEventListener('keydown', e => { const k = { ArrowLeft: -.4, ArrowRight: .4 }[e.key]; if (k) { e.preventDefault(); goalTurn = clamp(goalTurn + k, -3.2, 3.2); } });
-  el.addEventListener('webglcontextlost', () => { wake(false); host.classList.remove('is3d'); el.remove(); }); // back to the flat version
+  el.addEventListener('webglcontextlost', () => { loop?.stop(); host.classList.remove('is3d'); el.remove(); }); // back to the flat version
 
   await set(first.table, first.svg);
   host.append(el); size(); frame(0); // throws here if the device cannot draw it
   if (gl.getContext().getError()) throw new Error('WebGL error');
   host.classList.add('is3d');
-  new ResizeObserver(size).observe(host);
-  let seen = false; const check = () => wake(seen && !document.hidden);
-  new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; check(); }).observe(host);
-  document.addEventListener('visibilitychange', check);
+  loop = runner(gl, host, frame, size);
   return { set, tap() { tapAt = performance.now(); } };
 }

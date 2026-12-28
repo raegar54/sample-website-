@@ -11,14 +11,14 @@
   } else gate.remove();
 
   if (!calm) {
-    const hero = $('.hero'), pic = $('.hero>img'), title = $('.hero-in'), rooms = $('#rooms');
-    const deep = $$('.venue>img, .trio img, .intro .arch, .feature'); deep.forEach(e => e.classList.add('deep'));
+    const hero = $('.hero'), title = $('.hero-in'), rooms = $('#rooms');
+    const deep = $$('.venue>.pic, .trio .pic, .intro .arch, .feature'); deep.forEach(e => e.classList.add('deep'));
     let mx = 0, my = 0, queued = false;
     const paint = () => {
       queued = false;
       if (document.body.dataset.view !== 'site') return;
       const vh = innerHeight, y = scrollY;
-      if (y < vh) { pic.style.translate = `${mx * -1.6}% ${my * -1.2 + y / vh * 9}%`; title.style.translate = `${mx * 14}px ${my * 8 - y * .12}px`; title.style.opacity = Math.max(0, 1 - y / vh * 1.1); }
+      if (y < vh) { title.style.translate = `${mx * 14}px ${my * 8 - y * .12}px`; title.style.opacity = Math.max(0, 1 - y / vh * 1.1); }
       const boxes = deep.map(e => e.getBoundingClientRect()); // read everything first, then write
       const line = rooms.getBoundingClientRect(), cards = [...rooms.children], at = cards.map(c => (c.offsetLeft - rooms.offsetLeft - rooms.scrollLeft) / c.offsetWidth);
       deep.forEach((e, i) => { const b = boxes[i]; if (b.bottom > -100 && b.top < vh + 100) e.style.setProperty('--s', Math.max(-1, Math.min(1, (b.top + b.height / 2 - vh / 2) / vh)).toFixed(3)); });
@@ -37,15 +37,19 @@
     }
   }
 
+  // The restaurants become a hall to walk through
+  const dine = $('#dine'), soon = (el, margin, go) => { const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); go(); } }, { rootMargin: margin }); near.observe(el); };
+  if (window.Photos?.ok && location.protocol !== 'file:') {
+    dine.classList.add('walk'); // taller from the start, so nothing jumps when the 3D arrives
+    soon(dine, '1200px', () => import('./hall.js').then(m => m.start(dine)).catch(e => { dine.classList.remove('walk', 'is3d'); console.info('3D hall not available, showing photos:', e.message); }));
+  }
+
   // The 3D table loads when it is about to be seen. If anything fails, the flat card and phone stay.
   const stage = $('#stage');
   if (window.WebGL2RenderingContext && !navigator.connection?.saveData) {
-    const near = new IntersectionObserver(es => {
-      if (!es.some(e => e.isIntersecting)) return;
-      near.disconnect();
+    soon(stage, '700px', () => {
       const now = () => ({ table: $('#tableNo').value, svg: $('#qr').innerHTML });
       import('./scene.js').then(m => m.start(stage, now())).then(s => { const n = now(); s.set(n.table, n.svg); window.stage3d = s; }).catch(e => { console.info('3D table not available, showing the flat one:', e.message); });
-    }, { rootMargin: '700px' });
-    near.observe(stage);
+    });
   }
 }
