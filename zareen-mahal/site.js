@@ -70,8 +70,8 @@ function showDish(id, extra = '') {
   $$('[data-show]').forEach(a => a.addEventListener('click', () => { venue = a.dataset.show; diet = 'all'; drawMenu(); }));
   $('#menu').addEventListener('click', e => {
     const t = e.target.closest('[data-venue]'), d = e.target.closest('[data-dish]'), k = e.target.closest('[data-diet]');
-    if (k) { diet = k.dataset.diet; drawMenu(); $(`[data-diet=${diet}]`).focus(); }
-    if (t) { venue = t.dataset.venue; if (!MENU.some(d => d.venue === venue && d.diet === diet)) diet = 'all'; drawMenu(); $(`[data-venue=${venue}]`).focus(); }
+    if (k) { diet = k.dataset.diet; drawMenu(); if (e.isTrusted) $(`[data-diet=${diet}]`).focus(); }
+    if (t) { venue = t.dataset.venue; if (!MENU.some(d => d.venue === venue && d.diet === diet)) diet = 'all'; drawMenu(); if (e.isTrusted) $(`[data-venue=${venue}]`).focus(); }
     if (d) showDish(d.dataset.dish);
   });
   drawMenu();

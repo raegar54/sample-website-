@@ -7,7 +7,7 @@
     ['The umbrella yard', '#ff7fa8', 'One wooden table under a red umbrella full of little lights. Only one couple at a time.', ['Night date', '20:00', 'Surprise us'], [['c-umbrella', [.63, .2, .2, .13, 'Four hundred tiny lights, just for you'], [.55, .81, .14, .1, 'The only table out here']]]],
     ['The night deck', '#7ccbff', 'Open sky, a tall lamp to keep you warm, and dinner already laid when you walk up.', ['Candle night', '21:00', 'Surprise us'], [['c-deck', [.51, .77, .27, .1, 'Laid before you arrive'], [.86, .73, .12, .14, 'Cushions, and a blanket if you stay late']]]],
     ['The sharing table', '#6be3a4', 'For the couple that says “just coffee” and then looks at the counter. Everything sweet comes on one plate.', ['Blind date', '18:00', 'Window tables'], [['c-dessert', [.54, .89, .15, .08, 'One plate, and nobody counts'], [.79, .71, .14, .16, 'Refilled before it goes cold']]]],
-    ['The “yes” table', '#ffe066', 'Planning to ask the big question? We keep the ring, the timing and the secret.', ['Candle night', '20:30', 'Quiet corner'], [['c-yes', [.56, .36, .15, .17, 'We watch the clock. You watch them.', 6.8]]]]
+    ['The “yes” table', '#ffe066', 'Planning to ask the big question? We keep the ring, the timing and the secret.', ['Candle night', '20:30', 'Quiet corner'], [['c-yes', [.56, .36, .15, .17, 'We watch the clock. You watch them.', 5]]]]
   ];
   const HOUSE = [
     ['Window tables', '#ffc04a', 'For two. Morning sun, evening lamps, and the whole street to talk about.', 0, [['g-window', [.27, .6, .085, .17, 'A full press pot, two cups'], [.565, .57, .07, .14, 'Something growing on every table']]]],
@@ -17,7 +17,7 @@
     ['The Oak Room', '#c3a6ff', 'A door that shuts, a screen, and tables for up to 24.', 0, [['meeting', [.8, .53, .2, .13, 'Fast Wi-Fi, HDMI and lunch without a pause'], [.2, .28, .13, .18, 'Fresh flowers before you arrive']], ['party', [.49, .53, .07, .08, 'The cake comes out on your signal']]]],
     ['Smoking terrace', '#ff7fa8', 'Outdoors, behind a glass wall and its own door, so no smoke comes inside. Adults only.', 0, [['terrace', [.28, .79, .14, .12, 'A long fire, lit from six'], [.62, .73, .19, .13, 'Deep sofas, far from every other table']]]]
   ];
-  const can = !calm && window.WebGL2RenderingContext && location.protocol !== 'file:' && !navigator.connection?.saveData, HOLD = 3.4;
+  const can = !calm && window.WebGL2RenderingContext && location.protocol !== 'file:' && !navigator.connection?.saveData, HOLD = 3;
 
   function tour({ box, tag, places, aim, top, bar, show }) {
     const shots = places.flatMap((p, i) => p[4].map(([img, ...spots]) => ({ img, relief: .11, stops: spots.map(s => ({ at: [s[0], s[1]], r: [s[2], s[3]], hue: p[1], zoom: 1.32, say: s[4], hold: s[5], place: i })) }))), stops = shots.flatMap(s => s.stops), first = i => stops.findIndex(s => s.place === i);

@@ -91,8 +91,8 @@ const goBook = (what, time, guests, where) => { $('#f-what').value = what; if (t
   };
   card.addEventListener('click', e => {
     const a = e.target.closest('[data-diet]'), b = e.target.closest('[data-group]'), c = e.target.closest('[data-dish]');
-    if (a) { diet = a.dataset.diet; if (!MENU.some(d => d.group === group && fits(d))) group = 'plates'; draw(); $(`[data-diet=${diet}]`).focus(); }
-    if (b) { group = b.dataset.group; draw(); $(`[data-group=${group}]`).focus(); }
+    if (a) { diet = a.dataset.diet; if (!MENU.some(d => d.group === group && fits(d))) group = 'plates'; draw(); if (e.isTrusted) $(`[data-diet=${diet}]`).focus(); }
+    if (b) { group = b.dataset.group; draw(); if (e.isTrusted) $(`[data-group=${group}]`).focus(); }
     if (c) story(c.dataset.dish);
   });
   for (const n of ['pointerover', 'focusin']) list.addEventListener(n, e => { const b = e.target.closest('[data-dish]'); if (b) lay(MENU.find(d => d.id === b.dataset.dish)); });

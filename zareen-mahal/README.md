@@ -13,7 +13,8 @@ Plain HTML, CSS and JavaScript, no build step. Run `python3 -m http.server` and 
 | `server.js` | Small server for real use: receives orders, protects the kitchen with a PIN |
 | `depth.js` | The walk in: gate, palace, golden door and courtyard services. Turning photos |
 | `walk.js` | Draws that walk through real photos, with depth, water and opening doors |
-| `auto.js` | Moves the sections on by themselves, with a pause button |
+| `auto.js` | Moves the sections on by themselves |
+| `ride.js` | Plays the whole page from top to bottom, with a pause button in the header. The plan is at the end of `index.html`; remove `Ride.start` there to switch it off |
 | `scene.js` | The 3D table card and phone (three.js) |
 | `photos.js` | Real depth in every photo. Uses the maps in `img/depth/` |
 | `hall.js` | The kitchen tour: moves by itself and lights up what each line describes |

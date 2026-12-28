@@ -184,6 +184,6 @@ export async function start(section) {
   if (gl.getContext().getError()) throw new Error('WebGL error');
   section.classList.add('is3d'); face2();
   loop = runner(gl, host, draw, size);
-  window.hallTour = { show(n, k) { at = to = n; playing = false; look3(k); }, get state() { return { to, line, phase, playing, at }; } };
+  window.hallTour = { play(on) { if (on && phase === 'end') { playing = true; return walk(1); } playing = on; face2(); }, show(n, k) { at = to = n; playing = false; look3(k); }, get state() { return { to, line, phase, playing, at }; } };
   el.addEventListener('webglcontextlost', () => { loop.stop(); el.remove(); section.classList.remove('is3d'); });
 }
