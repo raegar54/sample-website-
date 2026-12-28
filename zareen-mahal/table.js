@@ -1,6 +1,6 @@
 // The page a guest sees after scanning the QR code or tapping the NFC card (#table-7).
 {
-  let table = 0, course = 'All', cart = {}, timers = [];
+  let table = 0, course = 'All', cart = {};
   const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const key = () => 'zareen-cart-' + table;
   const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
@@ -32,7 +32,8 @@
     $('#placeBtn').disabled = !n;
   }
   function step(id, by) {
-    cart[id] = (cart[id] || 0) + by;
+    sendId = null; // a changed order is a new order
+    cart[id] = Math.min(20, (cart[id] || 0) + by);
     if (cart[id] <= 0) delete cart[id];
     store.set(key(), cart); drawCart();
   }
@@ -44,35 +45,51 @@
     home?.querySelector(`[data-id="${id}"][data-step="${by}"],[data-id="${id}"]`)?.focus({ preventScroll: true });
   });
 
-  function showStatus(items, stage) {
-    const steps = ['Received', 'In the kitchen', 'On its way'];
-    $('#tStatus').hidden = false;
-    $('#tStatus').innerHTML = `<b>Order for table ${table}</b>, ${items} ${items === 1 ? 'item' : 'items'}<ol>${steps.map((s, i) => `<li class="${i <= stage ? 'on' : ''}">${s}</li>`).join('')}</ol>${HOTEL.orderEndpoint ? '' : '<p class="small" style="margin-top:8px">Demo: progress is simulated and no kitchen was notified.</p>'}`;
+  // Orders sent from this phone, followed until they are served
+  let mine = [], watching = [], sendId = null;
+  const STEPS = { new: 0, cooking: 1, ready: 2, served: 3 };
+  function drawStatus() {
+    const live = mine.filter(o => o.t);
+    $('#tStatus').hidden = !live.length;
+    $('#tStatus').innerHTML = live.map(({ t }) => {
+      const n = (t.items || []).reduce((a, i) => a + (+i.qty || 0), 0), stage = STEPS[t.status];
+      const head = `<b>Your order</b>, ${n} ${n === 1 ? 'item' : 'items'}`;
+      if (t.status === 'cancelled') return `<div>${head}<p>The kitchen could not take this order. A steward will help you.</p></div>`;
+      return `<div>${head}<ol>${['Received', 'Cooking', 'Coming out', 'Served'].map((s, i) => `<li class="${i <= stage ? 'on' : ''}">${s}</li>`).join('')}</ol></div>`;
+    }).join('') + (Orders.mode === 'device' ? '<p class="small">Preview: this order is only on this device. <a href="#kitchen">Open the kitchen screen</a> to move it along.</p>' : '');
+  }
+  function follow() {
+    watching.forEach(f => f());
+    // Shows this phone's last three orders from the past four hours
+    mine = (store.get('zareen-mine-' + table) || []).filter(o => Date.now() - o.at < 4 * 3600e3).slice(-3).reverse();
+    drawStatus();
+    watching = mine.map(o => Orders.watch(o.id, t => { o.t = t; drawStatus(); }));
   }
   $('#placeBtn').onclick = async () => {
-    const items = count(), order = { table, note: $('#cartNote').value.trim(), items: Object.entries(cart).map(([id, qty]) => ({ id, name: byId(id).name, qty, price: byId(id).price })), total: Math.round(subtotal() * (1 + HOTEL.taxRate)) };
-    $('#cartMsg').textContent = '';
-    if (HOTEL.orderEndpoint) {
-      $('#placeBtn').disabled = true;
-      try {
-        const r = await fetch(HOTEL.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) });
-        if (!r.ok) throw new Error(r.status);
-      } catch { $('#placeBtn').disabled = false; $('#cartMsg').textContent = 'That did not reach the kitchen. Please try again or call a steward.'; return; }
-    }
-    cart = {}; store.set(key(), cart); $('#cartNote').value = ''; drawCart(); $('#cart').close();
-    timers.forEach(clearTimeout); timers = [];
-    showStatus(items, 0); scrollTo({ top: 0, behavior: 'smooth' });
-    if (!HOTEL.orderEndpoint) timers = [setTimeout(() => showStatus(items, 1), 5000), setTimeout(() => showStatus(items, 2), 14000)];
+    const btn = $('#placeBtn'), forTable = table;
+    btn.disabled = true; btn.textContent = 'Sending'; $('#cartMsg').textContent = '';
+    sendId ||= [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    try {
+      const id = await Orders.send({ kind: 'order', table, note: $('#cartNote').value.trim(), items: Object.entries(cart).map(([id, qty]) => ({ id, qty })) }, sendId);
+      sendId = null;
+      const k = 'zareen-mine-' + forTable;
+      store.set(k, [...(store.get(k) || []).slice(-9), { id, at: Date.now() }]);
+      cart = {}; store.set('zareen-cart-' + forTable, cart); $('#cartNote').value = ''; drawCart(); $('#cart').close();
+      if (table === forTable) { follow(); scrollTo({ top: 0, behavior: 'smooth' }); }
+    } catch { $('#cartMsg').textContent = 'That did not reach the kitchen. Please try again or call a steward.'; }
+    btn.textContent = 'Send to kitchen'; btn.disabled = !count();
   };
+  $$('[data-call]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await Orders.send({ kind: 'request', table, request: b.dataset.call }); toast(Orders.mode === 'device' ? 'Preview: saved on this device only' : 'Sent. We are on our way'); }
+    catch { toast('That did not send. Please wave to a steward'); }
+    setTimeout(() => { b.disabled = false; }, 4000);
+  });
 
   $('#tChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = $('#tChips').scrollLeft; course = b.dataset.course; drawChips(); $('#tChips').scrollLeft = x; drawList(); };
   $('#tSearch').oninput = drawList;
   $('#tList').addEventListener('click', e => { const d = e.target.closest('[data-dish]'); if (d) showDish(d.dataset.dish, `<div data-slot="${d.dataset.dish}">${stepper(d.dataset.dish)}</div>`); });
   $('#cartBar').onclick = () => { drawCart(); $('#cart').showModal(); };
-  $$('[data-call]').forEach(b => b.onclick = () => toast(b.dataset.call + (HOTEL.orderEndpoint ? '' : ' (demo)')));
-  if (HOTEL.orderEndpoint) $$('[data-call]').forEach(b => b.onclick = async () => {
-    try { const r = await fetch(HOTEL.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ table, request: b.textContent }) }); toast(r.ok ? b.dataset.call : 'Please wave to a steward'); } catch { toast('Please wave to a steward'); }
-  });
   $('#tExit').onclick = () => { location.hash = 'top'; };
   $('#tLinks').innerHTML = linkCards();
   $('#tWifi').innerHTML = `<span><b>Wi-Fi: ${HOTEL.wifi.network}</b><br>Password: ${HOTEL.wifi.password}</span><button>Copy</button>`;
@@ -85,14 +102,18 @@
   function route() {
     const n = +(location.hash.match(/^#table-(\d+)$/) || [])[1], on = n >= 1 && n <= HOTEL.tables;
     $$('dialog[open]').forEach(d => d.close());
-    $('#site').hidden = on; $('#tableView').hidden = !on;
-    document.body.dataset.view = on ? 'table' : 'site';
-    if (!on) { if (table) document.getElementById(location.hash.slice(1))?.scrollIntoView(); table = 0; return; }
-    if (n !== table) { timers.forEach(clearTimeout); $('#tStatus').hidden = true; }
+    const kitchen = location.hash === '#kitchen';
+    $('#site').hidden = on || kitchen; $('#tableView').hidden = !on; $('#kitchenView').hidden = !kitchen;
+    const was = document.body.dataset.view;
+    document.body.dataset.view = on ? 'table' : kitchen ? 'kitchen' : 'site';
+    if (!on) { watching.forEach(f => f()); watching = []; }
+    if (kitchen) { table = 0; scrollTo(0, 0); Kitchen.open(); return; }
+    Kitchen.close();
+    if (!on) { if (was && was !== 'site') document.getElementById(location.hash.slice(1))?.scrollIntoView(); table = 0; return; }
     table = n; $('#tNo').textContent = n;
     cart = Object.fromEntries(Object.entries(store.get(key()) || {}).filter(([id, q]) => byId(id) && q > 0));
     scrollTo({ top: 0, behavior: 'instant' });
-    drawChips(); drawList(); drawCart(); welcome();
+    drawChips(); drawList(); drawCart(); follow(); welcome();
   }
   addEventListener('hashchange', route); route();
 }

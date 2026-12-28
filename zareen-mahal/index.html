@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Zareen Mahal</title>
-<meta name="claude:search" content="A concept website for a fictional Indian palace hotel with a fine-dining restaurant, garden café and rooftop bar. Visitors explore suites, interiors and a detailed photographic menu, and try table ordering: scanning a QR code or tapping an NFC card opens a phone page to order, call a steward and find social links. Garnet, rose plaster and marigold styling.">
+<link rel="artifact-thumbnail" href="img/thumb.jpg">
+<meta name="claude:search" content="A concept website for a fictional Indian palace hotel with a fine-dining restaurant, garden café and rooftop bar. Visitors explore suites, interiors and a detailed photographic menu, and try table ordering: scanning a QR code or tapping an NFC card opens a phone page to order, call a steward and find social links, and a staff kitchen screen shows incoming orders. Garnet, rose plaster and marigold styling.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A palace hotel with a fine-dining restaurant, a garden café and a rooftop bar.">
 <meta name="theme-color" content="#3a0b1c">
@@ -84,7 +85,7 @@
     <p>Every table carries a small brass card. Hold a phone to it, or scan the code, and the table's own page opens. There is no app to install.</p>
     <ul class="ticks"><li>Full photo menu, with orders tied to the table number</li><li>Call a steward, ask for water or request the bill</li><li>Instagram, Facebook, website, reviews and Wi-Fi in one place</li></ul>
     <label class="field">Try it as table <select id="tableNo"></select></label>
-    <div class="row"><button class="btn" id="tapBtn">Tap phone to card</button><a class="btn line" id="openTable" href="#table-7">Open table page</a></div>
+    <div class="row"><button class="btn" id="tapBtn">Tap phone to card</button><a class="btn line" id="openTable" href="#table-7">Open table page</a><a class="btn line" href="#kitchen">Kitchen screen</a></div>
     <p class="small">You can also scan the code on this card with your own phone.</p>
   </div>
   <div class="stage" id="stage">
@@ -125,12 +126,28 @@
 
 <div id="tableView" hidden>
   <header class="t-top"><img src="img/dastaan.jpg" alt=""><div><p>Zareen Mahal</p><h1>Table <span id="tNo"></span></h1></div><button class="t-close" id="tExit">Hotel site</button></header>
-  <div class="t-help"><button data-call="A steward is on the way">Call steward</button><button data-call="Water is on the way">Water</button><button data-call="Your bill is being prepared">Get bill</button></div>
+  <div class="t-help"><button data-call="Call steward">Call steward</button><button data-call="Water">Water</button><button data-call="Bill">Get bill</button></div>
   <div id="tStatus" hidden></div>
   <div class="t-sticky"><input id="tSearch" type="search" placeholder="Search dishes or ingredients" aria-label="Search dishes"><div class="chips" id="tChips"></div></div>
   <div id="tList"></div>
   <section class="t-connect"><h2>Stay in touch</h2><div class="links" id="tLinks"></div><div class="wifi" id="tWifi"></div></section>
   <button class="cartbar" id="cartBar" hidden></button>
+</div>
+
+<div id="kitchenView" hidden>
+  <header class="k-top"><h1>Kitchen</h1><span id="kState" role="status">Connecting</span><div class="row"><button id="kSound" aria-pressed="false">Turn sound on</button><button id="kExit">Hotel site</button></div></header>
+  <form id="kPinForm"><div id="kPin" hidden><label class="field">Staff PIN<input id="k-pin" type="password" inputmode="numeric" autocomplete="off" required></label><button class="btn">Unlock</button></div></form>
+  <div id="kBoard">
+    <p id="kHint" hidden>Preview: this screen shows orders placed in this same browser. Open a table page in another tab to try it.</p>
+    <div class="chips" id="kStations" role="group" aria-label="Kitchen"></div>
+    <div id="kCalls" aria-label="Table requests"></div>
+    <div class="k-cols">
+      <section><h2>New <span id="n-new">0</span></h2><div id="k-new"></div></section>
+      <section><h2>Cooking <span id="n-cooking">0</span></h2><div id="k-cooking"></div></section>
+      <section><h2>Ready <span id="n-ready">0</span></h2><div id="k-ready"></div></section>
+    </div>
+  </div>
+  <div id="kUndo" hidden><span></span><button>Undo</button></div>
 </div>
 
 <dialog id="dish" aria-label="Dish details"></dialog>
@@ -148,6 +165,8 @@
 <script src="config.js"></script>
 <script src="menu.js"></script>
 <script src="site.js"></script>
+<script src="orders.js"></script>
+<script src="kitchen.js"></script>
 <script src="table.js"></script>
 <!-- Keeps typed form values when the hosted preview updates -->
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

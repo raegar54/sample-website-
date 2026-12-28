@@ -6,8 +6,6 @@ window.HOTEL = {
   siteUrl: 'https://claude.ai/artifact/FtnYBZi4YwgoU2HUGL8agr',
   tables: 24,
   taxRate: 0.05,
-  // Orders are sent here as JSON (POST). Empty = demo mode, nothing is sent.
-  orderEndpoint: '',
   wifi: { network: 'ZareenMahal-Guest', password: 'welcome-sample' },
   phone: '+91 00000 00000',
   // Replace with the client's real pages.
