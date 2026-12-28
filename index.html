@@ -1,225 +1,185 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ember &amp; Oak — Specialty Coffee House</title>
-  <meta name="claude:search" content="A one-page concept website for a fictional specialty coffee house. Visitors browse the story, signature drinks, a tabbed menu, a photo gallery, opening hours and a demo table reservation form. Dark espresso, cream and brass styling with large photography; also a cafe or restaurant landing page template.">
-  <meta name="description" content="Small-batch roasted coffee, house-baked pastry and slow mornings at Ember &amp; Oak.">
-  <meta name="theme-color" content="#17100c">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2317100c'/%3E%3Ctext x='32' y='43' font-family='serif' font-size='32' text-anchor='middle' fill='%23c9a26b'%3EE%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="assets/img/hero.jpg" as="image">
-  <link rel="stylesheet" href="styles.css">
-  <script>document.documentElement.classList.add('js')</script>
-  <script src="script.js" defer></script>
+<meta charset="utf-8">
+<title>Ember &amp; Oak Coffee House</title>
+<meta name="claude:search" content="A concept website for a fictional café. Oak doors open onto the café at dusk, then scrolling walks inside to its services. Visitors pick an excuse not to go out and get an answer, choose a morning, noon, blind, night or candle-lit date, filter a photo menu by veg, egg and non-veg, see occasions from birthdays to team meetings, turn a 3D model of the rooms with a separate smoking terrace, try a demo booking, and take a kind note to share. Walnut, emerald tile and ember orange styling.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Slow coffee, veg and non-veg kitchens, candle-lit tables and a room for every occasion.">
+<meta name="theme-color" content="#1c0f08">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d2b26'/%3E%3Cpath d='M32 10c3 10 14 15 14 27a14 14 0 0 1-28 0c0-6 3-9 6-13 1 4 3 5 4 6 1-7 0-13 4-20z' fill='%23ff6b2c'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/img/out.jpg" as="image">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js');try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('ember-gate')){document.documentElement.classList.add('gate-on');sessionStorage.setItem('ember-gate','1')}}catch(e){}</script>
 </head>
-<body>
-
+<body data-view="site">
 <a class="skip" href="#main">Skip to content</a>
 
+<div id="gate" aria-hidden="true">
+  <i class="g-glow"></i>
+  <div class="leaf l"><i class="glass"></i><i class="panel"></i><i class="pull"></i></div>
+  <div class="leaf r"><i class="glass"></i><i class="panel"></i><i class="pull"></i></div>
+  <div class="sign"><b><span>Closed</span><span>Come in</span></b></div>
+</div>
+
+<div id="site">
 <header class="nav" id="nav">
-  <a class="logo" href="#top">Ember <span>&amp;</span> Oak</a>
+  <a class="logo" href="#top">Ember &amp; Oak</a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
-  <nav class="links" id="links" aria-label="Primary">
-    <a href="#story">Our Story</a>
-    <a href="#menu">Menu</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#visit">Visit</a>
-    <a class="btn btn-small" href="#reserve">Reserve a Table</a>
+  <nav id="links" aria-label="Primary">
+    <a href="#dates">Dates</a><a href="#menu">Menu</a><a href="#occasions">Occasions</a><a href="#house">The house</a><a href="#visit">Visit</a>
+    <a class="btn" href="#reserve">Book a table</a>
   </nav>
 </header>
 
 <main id="main">
 
-  <section class="hero" id="top">
-    <div class="hero-bg"></div>
-    <div class="hero-content">
-      <p class="eyebrow">Specialty Coffee House · Est. 2016</p>
-      <h1>Slow mornings,<br><em>beautifully poured.</em></h1>
-      <p class="lead">Single-origin beans roasted in small batches, pastry baked before sunrise, and a room made for lingering.</p>
-      <div class="actions">
-        <a class="btn" href="#menu">Explore the Menu</a>
-        <a class="btn btn-ghost" href="#reserve">Book a Table</a>
+<!-- The café from the street, then its doors, then the room -->
+<section class="arrive" id="top">
+  <div class="a-pin">
+    <div class="street"><div class="pic" data-depth=".05"><img src="assets/img/out.jpg" alt="The café on a corner at dusk, its windows glowing over the pavement tables"></div></div>
+    <canvas class="embers" aria-hidden="true"></canvas>
+    <div class="hello">
+      <h1>Ember &amp; Oak</h1>
+      <p>The lights are on. There is a table by the window with nobody at it yet.</p>
+      <div class="row"><a class="btn" href="#inside">Come inside</a><a class="btn line" href="#reserve">Book a table</a></div>
+    </div>
+    <div class="inside" id="inside">
+      <div class="pic" data-depth=".05"><img src="assets/img/reserve.jpg" alt="Inside the café: long oak tables, dark green walls and a lit counter" loading="lazy"></div>
+      <div class="in-text">
+        <h2>You are in. Nobody will hurry you.</h2>
+        <ul id="services">
+          <li><b>Slow coffee</b>Roasted here twice a week</li>
+          <li><b>Veg and non-veg kitchens</b>Separate counters, pans and fryers</li>
+          <li><b>Tables for two</b>Candles, corners and low light</li>
+          <li><b>A room with a door</b>Birthdays and meetings, up to 24</li>
+          <li><b>Smoking terrace</b>Outside, behind its own door</li>
+          <li><b>Family side</b>High chairs, crayons, early plates</li>
+          <li><b>Wi-Fi and plugs</b>Fast, free, at every second table</li>
+          <li><b>Easy parking</b>Valet after six</li>
+        </ul>
       </div>
     </div>
-    <a class="scroll" href="#story" aria-label="Scroll to our story"><span></span></a>
-  </section>
-
-  <div class="strip">
-    <ul>
-      <li>Single-origin beans</li><li>Roasted in-house</li><li>Baked every morning</li><li>Oat &amp; almond milk</li><li>Free Wi-Fi</li>
-    </ul>
+    <div class="doors" aria-hidden="true"><div class="leaf l"><i class="glass"></i><i class="panel"></i><i class="pull"></i></div><div class="leaf r"><i class="glass"></i><i class="panel"></i><i class="pull"></i></div></div>
   </div>
+</section>
 
-  <section class="section story" id="story">
-    <div class="story-media reveal">
-      <img src="assets/img/story.jpg" alt="Barista pouring water over a filter coffee" loading="lazy">
-      <img class="inset" src="assets/img/story-small.jpg" alt="Milk being poured into latte art" loading="lazy">
-    </div>
-    <div class="story-text reveal">
-      <p class="eyebrow">Our Story</p>
-      <h2>Coffee worth <em>slowing down</em> for</h2>
-      <p>Ember &amp; Oak began with one roaster, two stools and a stubborn belief that a good cup should never be rushed. We work directly with growers, roast twice a week, and brew each order by hand.</p>
-      <p>Come for the pour-over, stay for the warm cardamom buns and the corner seat by the window.</p>
-      <dl class="stats">
-        <div><dt>8</dt><dd>Partner farms</dd></div>
-        <div><dt>24</dt><dd>Hour cold brew</dd></div>
-        <div><dt>40</dt><dd>Seats indoors &amp; out</dd></div>
-      </dl>
-    </div>
-  </section>
+<!-- For the person who was not going to come -->
+<section class="excuses" id="excuses">
+  <div class="ex-head rise"><h2>“Some other day,” you say.</h2><p>We have heard them all. Tap yours.</p>
+    <div class="ex-list" id="exList" role="group" aria-label="Reasons not to go out"></div></div>
+  <div class="ex-answer rise" id="exAnswer" aria-live="polite"></div>
+</section>
 
-  <section class="section signature">
-    <header class="section-head reveal">
-      <p class="eyebrow">House Favourites</p>
-      <h2>The signatures</h2>
-    </header>
-    <div class="cards">
-      <article class="card reveal">
-        <div class="card-img"><img src="assets/img/sig-latte.jpg" alt="Flat white with leaf latte art" loading="lazy"></div>
-        <h3>Oak Flat White</h3>
-        <p>Double ristretto, velvet milk, a whisper of smoked honey.</p>
-        <span class="price">₹260</span>
-      </article>
-      <article class="card reveal">
-        <div class="card-img"><img src="assets/img/sig-iced.jpg" alt="Iced coffee with milk in a glass" loading="lazy"></div>
-        <h3>Ember Cold Brew</h3>
-        <p>Steeped for 24 hours, finished with jaggery cream.</p>
-        <span class="price">₹290</span>
-      </article>
-      <article class="card reveal">
-        <div class="card-img"><img src="assets/img/sig-croissant.jpg" alt="Croissants dusted with sugar" loading="lazy"></div>
-        <h3>Butter Croissant</h3>
-        <p>Three days of lamination, baked fresh at 6 am.</p>
-        <span class="price">₹220</span>
-      </article>
+<!-- Dates by the hour -->
+<section class="dates" id="dates">
+  <div class="d-photos" id="dPhotos" aria-hidden="true"></div>
+  <div class="d-in">
+    <h2>What time shall we say?</h2>
+    <div class="d-tabs" id="dTabs" role="tablist" aria-label="Kind of date"></div>
+    <div class="d-body">
+      <div id="dText" role="tabpanel" tabindex="0"></div>
+      <svg class="clock" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><g id="ticks"></g><path id="hHand" d="M100 106V54"/><path id="mHand" d="M100 112V28"/><circle class="hub" cx="100" cy="100" r="6"/></svg>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section menu" id="menu">
-    <header class="section-head reveal">
-      <p class="eyebrow">The Menu</p>
-      <h2>Brewed, baked &amp; plated</h2>
-    </header>
-    <div class="tabs reveal" role="tablist" aria-label="Menu categories">
-      <button role="tab" id="tab-coffee" aria-controls="p-coffee" aria-selected="true">Coffee</button>
-      <button role="tab" id="tab-cold" aria-controls="p-cold" aria-selected="false" tabindex="-1">Cold &amp; Tea</button>
-      <button role="tab" id="tab-kitchen" aria-controls="p-kitchen" aria-selected="false" tabindex="-1">Kitchen</button>
-      <button role="tab" id="tab-bakery" aria-controls="p-bakery" aria-selected="false" tabindex="-1">Bakery</button>
-    </div>
+<!-- Menu card on the oak table -->
+<section class="menu" id="menu">
+  <div class="m-show" id="mShow" aria-hidden="true"><div class="plate"><img src="assets/img/m-paneer-tikka.jpg" alt=""><img alt=""></div><p></p></div>
+  <div class="card">
+    <h2>The menu</h2>
+    <p class="m-note">Veg and non-veg are cooked on separate counters, with separate pans, oil and boards. Tap any dish for the full story.</p>
+    <div class="diet-bar" id="dietBar" role="group" aria-label="Show"></div>
+    <div class="m-tabs" id="mTabs" role="group" aria-label="Part of the menu"></div>
+    <div id="mList"></div>
+    <p class="m-foot">Sample menu. Prices include taxes. Jain, eggless and gluten-free changes on request.</p>
+  </div>
+</section>
 
-    <ul class="menu-list" id="p-coffee" role="tabpanel" aria-labelledby="tab-coffee">
-      <li><h3>Espresso</h3><b>₹160</b><p>Dark chocolate, orange peel</p></li>
-      <li><h3>Cortado</h3><b>₹200</b><p>Equal parts espresso and warm milk</p></li>
-      <li><h3>Cappuccino</h3><b>₹240</b><p>Classic, with a dense microfoam</p></li>
-      <li><h3>Oak Flat White</h3><b>₹260</b><p>Double ristretto, smoked honey</p></li>
-      <li><h3>Hand Pour-over</h3><b>₹320</b><p>Rotating single origin</p></li>
-      <li><h3>South Indian Filter</h3><b>₹180</b><p>Chicory blend, served in brass</p></li>
-    </ul>
-    <ul class="menu-list" id="p-cold" role="tabpanel" aria-labelledby="tab-cold" hidden>
-      <li><h3>Ember Cold Brew</h3><b>₹290</b><p>24-hour steep, jaggery cream</p></li>
-      <li><h3>Iced Latte</h3><b>₹270</b><p>Espresso over cold milk</p></li>
-      <li><h3>Espresso Tonic</h3><b>₹280</b><p>Citrus, tonic, double shot</p></li>
-      <li><h3>Ceremonial Matcha</h3><b>₹320</b><p>Hot or iced</p></li>
-      <li><h3>Masala Chai</h3><b>₹150</b><p>Fresh ginger and green cardamom</p></li>
-      <li><h3>Peach Iced Tea</h3><b>₹220</b><p>Cold-steeped black tea</p></li>
-    </ul>
-    <ul class="menu-list" id="p-kitchen" role="tabpanel" aria-labelledby="tab-kitchen" hidden>
-      <li><h3>Smashed Avocado Toast</h3><b>₹380</b><p>Sourdough, fried egg, chilli flakes</p></li>
-      <li><h3>Truffle Mushroom Melt</h3><b>₹420</b><p>Gruyère, thyme, brioche</p></li>
-      <li><h3>Burrata &amp; Tomato</h3><b>₹460</b><p>Basil oil, toasted focaccia</p></li>
-      <li><h3>Shakshuka</h3><b>₹390</b><p>Slow tomato, two eggs, feta</p></li>
-    </ul>
-    <ul class="menu-list" id="p-bakery" role="tabpanel" aria-labelledby="tab-bakery" hidden>
-      <li><h3>Butter Croissant</h3><b>₹220</b><p>Three-day lamination</p></li>
-      <li><h3>Cardamom Bun</h3><b>₹190</b><p>Brown sugar glaze</p></li>
-      <li><h3>Dark Chocolate Cake</h3><b>₹340</b><p>70% cacao ganache</p></li>
-      <li><h3>Basque Cheesecake</h3><b>₹360</b><p>Burnt top, soft centre</p></li>
-    </ul>
-    <p class="note">Prices inclusive of taxes. Please tell us about any allergies.</p>
-  </section>
+<!-- Every occasion: a stack of photo cards -->
+<section class="occasions" id="occasions">
+  <div class="o-head rise"><h2>Bring the good news here</h2><p>And the hard days, the quiet ones, and the ones with sixteen cousins.</p></div>
+  <div class="stack" id="stack"></div>
+</section>
 
-  <section class="band">
-    <blockquote class="reveal">
-      <p>“We don't serve coffee fast.<br>We serve it <em>right</em>.”</p>
-      <cite>— The Ember &amp; Oak roasting team</cite>
-    </blockquote>
-  </section>
+<!-- 3D model of the house -->
+<section class="house" id="house">
+  <div class="h-text">
+    <h2>Everyone gets their own corner</h2>
+    <p>Couples, families, meetings and smokers all have a place, and none of them is in the way of the others.</p>
+    <ol id="zones"></ol>
+  </div>
+  <div class="h-stage" id="stage"><div class="pic"><img src="assets/img/green-seat.jpg" alt="A corner of the café with emerald tiles and woven chairs" loading="lazy"></div><div class="h-bar"><button id="hPlay" type="button">Pause</button><span>Drag to turn the house</span></div></div>
+</section>
 
-  <section class="section gallery" id="gallery">
-    <header class="section-head reveal">
-      <p class="eyebrow">Gallery</p>
-      <h2>Inside the house</h2>
-    </header>
-    <div class="grid">
-      <button class="tile wide reveal"><img src="assets/img/g-counter.jpg" alt="The coffee counter with warm pendant lights" loading="lazy"></button>
-      <button class="tile tall reveal"><img src="assets/img/g-cups.jpg" alt="Cappuccinos lined up among plants" loading="lazy"></button>
-      <button class="tile reveal"><img src="assets/img/g-toast.jpg" alt="Egg and avocado toast" loading="lazy"></button>
-      <button class="tile reveal"><img src="assets/img/g-garden.jpg" alt="Leafy indoor garden seating" loading="lazy"></button>
-      <button class="tile reveal"><img src="assets/img/g-cake.jpg" alt="Chocolate drip cake" loading="lazy"></button>
-      <button class="tile reveal"><img src="assets/img/g-window.jpg" alt="Window table with a French press" loading="lazy"></button>
-    </div>
-  </section>
+<!-- The lamp -->
+<section class="lamp" id="lamp">
+  <div class="l-text rise"><h2>Light the lamp and we come. Leave it off and we don’t.</h2>
+    <p>There is one on every table. No one leans over your shoulder to ask if everything is fine, in the middle of the sentence you waited all week to say.</p>
+    <p class="l-state" id="lState" role="status">The lamp is off. The evening is yours.</p></div>
+  <button class="l-btn" id="lBtn" aria-pressed="false" aria-label="Table lamp"><svg viewBox="0 0 300 380" aria-hidden="true"><defs><linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#7a4a14"/><stop offset=".35" stop-color="#ffd88a"/><stop offset=".6" stop-color="#b8752a"/><stop offset="1" stop-color="#5a320c"/></linearGradient><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#0c3a30"/><stop offset=".4" stop-color="#2c8a6c"/><stop offset="1" stop-color="#08261f"/></linearGradient><linearGradient id="on" y2="1" x2="0"><stop offset="0" stop-color="#ffcf7a"/><stop offset="1" stop-color="#fff3cf"/></linearGradient><linearGradient id="bm" y1="0" y2="1" x2="0"><stop offset="0" stop-color="#ffdf9a"/><stop offset="1" stop-color="#ffb454" stop-opacity="0"/></linearGradient></defs><path class="l-beam" fill="url(#bm)" d="M62 170 L-60 380 H360 L238 170z"/><ellipse cx="150" cy="352" rx="78" ry="16" fill="url(#br)"/><path d="M143 176h14v170h-14z" fill="url(#br)"/><path d="M104 60h92l46 112H58z" fill="url(#sh)"/><path class="l-warm" d="M104 60h92l46 112H58z" fill="url(#on)"/><ellipse cx="150" cy="172" rx="92" ry="11" class="l-mouth"/><path d="M138 42h24v18h-24z" fill="url(#br)"/><circle cx="150" cy="36" r="9" fill="url(#br)"/><path d="M196 172v52" stroke="#ffd88a" stroke-width="2.500"/><circle cx="196" cy="230" r="6" fill="#ffd88a"/></svg><span>Tap the lamp</span></button>
+</section>
 
-  <section class="section reviews">
-    <header class="section-head reveal">
-      <p class="eyebrow">Kind Words</p>
-      <h2>From our regulars</h2>
-    </header>
-    <div class="quotes">
-      <figure class="reveal"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>The pour-over ruined every other coffee for me. The window seat is my second office.</blockquote><figcaption>Sample review · Regular guest</figcaption></figure>
-      <figure class="reveal"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Warm, unhurried and genuinely beautiful. The cardamom bun alone is worth the drive.</blockquote><figcaption>Sample review · Weekend visitor</figcaption></figure>
-      <figure class="reveal"><div class="stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>We booked a birthday brunch here. Thoughtful service from start to finish.</blockquote><figcaption>Sample review · Private booking</figcaption></figure>
-    </div>
-  </section>
+<!-- Framed photos on the tile wall -->
+<section class="wall" id="wall">
+  <h2 class="rise">Look around</h2>
+  <div class="frames">
+    <button class="frame wide rise"><span class="pic"><img src="assets/img/g-counter.jpg" alt="The coffee counter under a row of warm bulbs" loading="lazy"></span></button>
+    <button class="frame tall rise"><span class="pic"><img src="assets/img/green-seat.jpg" alt="Woven chairs in front of emerald tiles" loading="lazy"></span></button>
+    <button class="frame rise"><span class="pic"><img src="assets/img/g-window.jpg" alt="A French press on the window table" loading="lazy"></span></button>
+    <button class="frame tall rise"><span class="pic"><img src="assets/img/candles.jpg" alt="Tall candles and flowers on a dark table" loading="lazy"></span></button>
+    <button class="frame rise"><span class="pic"><img src="assets/img/g-garden.jpg" alt="The leafy garden room" loading="lazy"></span></button>
+    <button class="frame wide rise"><span class="pic"><img src="assets/img/terrace.jpg" alt="The smoking terrace at night around a long fire" loading="lazy"></span></button>
+  </div>
+</section>
 
-  <section class="section reserve" id="reserve">
-    <div class="reserve-card reveal">
-      <p class="eyebrow">Reservations</p>
-      <h2>Save your seat</h2>
-      <p>Tell us when you're coming and we'll keep a table warm.</p>
-      <form id="form">
-        <label>Name<input id="f-name" name="name" type="text" autocomplete="name" required></label>
-        <label>Phone<input id="f-phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+\-\s]{7,16}" title="7 to 16 digits" required></label>
-        <label>Date<input id="f-date" name="date" type="date" required></label>
-        <label>Time<input id="f-time" name="time" type="time" min="07:00" max="22:00" required></label>
-        <label class="full">Guests
-          <select id="f-guests" name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select>
-        </label>
-        <button class="btn full" type="submit">Request Reservation</button>
-        <p class="form-msg full" id="msg" role="status"></p>
-      </form>
-    </div>
-  </section>
+<section class="reserve" id="reserve">
+  <form id="form" class="ticket rise">
+    <h2>Save my table</h2>
+    <label class="full">What is the occasion?<select id="f-what" name="what"></select></label>
+    <label>Date<input id="f-date" name="date" type="date" required></label>
+    <label>Time<input id="f-time" name="time" type="time" min="08:00" max="23:00" value="20:00" required></label>
+    <label>Guests<input id="f-guests" name="guests" type="number" min="1" max="60" value="2" required></label>
+    <label>Where<select id="f-where" name="where"><option>Surprise us</option><option>Window tables</option><option>Quiet corner</option><option>Family side</option><option>The Oak Room</option><option>Smoking terrace</option></select></label>
+    <label>Name<input id="f-name" name="name" type="text" autocomplete="name" required></label>
+    <label>Phone<input id="f-phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+\-\s]{7,16}" title="7 to 16 digits" required></label>
+    <label class="full">Anything we should know?<textarea id="f-note" name="note" rows="2" maxlength="300" placeholder="It is her birthday. She does not know we know."></textarea></label>
+    <button class="btn full" type="submit">Hold the table</button>
+    <p class="full" id="msg" role="status"></p>
+  </form>
+  <div class="visit rise" id="visit">
+    <h2>Find the orange light</h2>
+    <address>12 Linden Lane, Old Town<br>Your City 000000<br><a href="tel:+910000000000">+91 00000 00000</a><br><a href="mailto:hello@emberandoak.example">hello@emberandoak.example</a></address>
+    <table><tr><th scope="row">Every day</th><td>8 am to midnight</td></tr><tr><th scope="row">Kitchens</th><td>until 11.30 pm</td></tr><tr><th scope="row">Smoking terrace</th><td>11 am to midnight</td></tr></table>
+  </div>
+</section>
 
-  <section class="section visit" id="visit">
-    <div class="reveal">
-      <p class="eyebrow">Visit</p>
-      <h2>Find us</h2>
-      <address>12 Linden Lane, Old Town<br>Your City 000000<br><br><a href="tel:+910000000000">+91 00000 00000</a><br><a href="mailto:hello@emberandoak.example">hello@emberandoak.example</a></address>
-    </div>
-    <div class="reveal">
-      <h3>Opening hours</h3>
-      <table>
-        <tr><th scope="row">Monday – Thursday</th><td>7 am – 10 pm</td></tr>
-        <tr><th scope="row">Friday – Saturday</th><td>7 am – 11 pm</td></tr>
-        <tr><th scope="row">Sunday</th><td>8 am – 10 pm</td></tr>
-      </table>
-    </div>
-  </section>
+<!-- Something to take home -->
+<section class="notes" id="notes">
+  <div class="bulbs" aria-hidden="true"></div>
+  <canvas class="embers" aria-hidden="true"></canvas>
+  <div class="n-head rise"><h2>Before you go, take one of these with you</h2><p>Whether you visit us or not. We would just like your day to be a good one.</p></div>
+  <div class="n-pick rise" id="nPick"><p class="n-emoji" id="nEmoji" aria-hidden="true">☕</p><blockquote id="nText" aria-live="polite"></blockquote><div class="row"><button class="btn" id="nNext" type="button">Give me another</button><a class="btn line" id="nShare" target="_blank" rel="noopener" href="#notes">Send it on WhatsApp</a></div></div>
+  <div class="board" id="board"></div>
+</section>
 </main>
 
 <footer>
-  <a class="logo" href="#top">Ember <span>&amp;</span> Oak</a>
-  <p>Coffee, slowly.</p>
-  <small>© <span id="year">2026</span> Ember &amp; Oak · Concept website for demonstration</small>
+  <p class="f-big">Come as you are 🤎</p>
+  <p>Ember &amp; Oak, 12 Linden Lane. Open until midnight.</p>
+  <small>© <span id="year">2026</span> Concept website for demonstration. The café, prices, facilities and contact details are fictional.</small>
 </footer>
+</div>
 
-<dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
-  <button class="close" aria-label="Close">×</button>
-  <img alt="">
-</dialog>
+<dialog id="dish" aria-label="Dish details"></dialog>
+<dialog class="lightbox" id="lightbox" aria-label="Photo viewer"><button class="x" data-close aria-label="Close">×</button><img alt=""></dialog>
 
+<script src="menu.js"></script>
+<script src="script.js"></script>
+<script src="photos.js"></script>
+<script src="arrive.js"></script>
+<script src="smooth.js"></script>
 <!-- Keeps typed form values when the hosted preview updates -->
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>

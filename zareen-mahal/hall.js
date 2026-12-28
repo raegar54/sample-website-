@@ -1,15 +1,17 @@
-// The palace hall. Scrolling through the restaurants walks the camera down it. Loaded by depth.js when it is close.
+// The palace hall. It walks itself from door to door and lights up what to notice at each one. Loaded by depth.js when it is close.
 import * as T from './vendor/three.js';
 import { RoomEnvironment } from './vendor/room-light.js';
 import { GOLD, clamp, ease, image, archShape, face, runner } from './forms.js';
 
+// What each line of text points at, in its photo: centre and size, as fractions from the bottom left
+const NOTICE = [[[.56, .69, .15, .12], [.61, .33, .12, .17], [.37, .43, .11, .12]], [[.46, .88, .2, .1], [.51, .2, .13, .15], [.33, .23, .11, .17]], [[.5, .72, .17, .14], [.52, .28, .16, .18], [.25, .55, .1, .09]]];
 const STEP = 15, W = 4.3, H = 5.3;
 // Air, lamp light, shade and wall colour, from door to door: hall, Dastaan, Gulmohar, Saanjh
 const MOODS = [['#3d0a22', '#ffd09a', '#c9507c', '#8a1a48'], ['#48101a', '#ffb070', '#c8604a', '#96202c'], ['#173022', '#ffe9bd', '#8fc48a', '#1f6244'], ['#171244', '#ffc4b0', '#8a7ce8', '#33299a']].map(m => m.map(c => new T.Color(c)));
 let seed = 7; const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (seed / 2147483647) * (b - a); };
 
 export async function start(section) {
-  const host = section.querySelector('.hall'), stops = [section.querySelector('.head'), ...section.querySelectorAll('.venue')];
+  const host = section.querySelector('.hall'), title = section.querySelector('.head'), cards = [...section.querySelectorAll('.venue')], lines = cards.map(c => [...c.querySelectorAll('dl>div')]);
   const names = ['dastaan', 'gulmohar', 'saanjh'], load = src => image(src).then(i => { const t = new T.Texture(i); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; });
   const [marble, lattice, ...views] = await Promise.all([load('img/bg-rose.jpg'), image('img/jaali.svg'), ...names.map(n => Promise.all([load(`img/${n}.jpg`), load(`img/depth/${n}.jpg`)]))]);
 
@@ -43,7 +45,15 @@ export async function start(section) {
   // Arched walls to walk through, with columns
   const hole = new T.Shape(); hole.moveTo(-6.4, 0); hole.lineTo(6.4, 0); hole.lineTo(6.4, 9); hole.lineTo(-6.4, 9); hole.closePath(); hole.holes.push(archShape(7.2, 7.2, new T.Path(), .001));
   const ribGeo = new T.ExtrudeGeometry(hole, { depth: .6, bevelEnabled: false, curveSegments: 20 }), ribMat = plaster(paper(.62, .62)), ribRim = rim(7.2, 7.2, .1);
-  const v = (x, y) => new T.Vector2(x, y), column = new T.LatheGeometry([v(0, 0), v(.42, 0), v(.42, .18), v(.3, .3), v(.34, .42), v(.24, .6), v(.2, 3.9), v(.3, 4.15), v(.24, 4.3), v(.42, 4.6), v(.42, 4.75), v(0, 4.75)], 28), stone = std({ color: '#f6ddd2', roughness: .35, envMapIntensity: .55 });
+  const v = (x, y) => new T.Vector2(x, y), column = new T.LatheGeometry([v(0, 0), v(.42, 0), v(.42, .18), v(.3, .3), v(.34, .42), v(.24, .6), v(.2, 3.9), v(.3, 4.15), v(.24, 4.3), v(.42, 4.6), v(.42, 4.75), v(0, 4.75)], 28), inlay = document.createElement('canvas'), ic = (inlay.width = 512, inlay.height = 1024, inlay.getContext('2d'));
+  { // columns painted like the old palaces: garnet and leaf-green vines with gold bands
+    const g = ic.createLinearGradient(0, 0, 0, 1024); g.addColorStop(0, '#ffd9a8'); g.addColorStop(.5, '#ffe9cf'); g.addColorStop(1, '#f7b98a'); ic.fillStyle = g; ic.fillRect(0, 0, 512, 1024);
+    for (let c = 0; c < 4; c++) { const x0 = 64 + c * 128; ic.strokeStyle = '#1f6b4a'; ic.lineWidth = 5; ic.beginPath(); for (let y = 0; y <= 1024; y += 8) ic.lineTo(x0 + Math.sin(y / 81.5) * 26, y); ic.stroke();
+      for (let k = 0; k < 8; k++) { const y = 64 + k * 128, x = x0 + Math.sin(y / 81.5) * 26, s = k % 2 ? 1 : -1; for (const [dx, dy, a] of [[s * 26, -26, s * .8], [-s * 24, 30, -s * .9]]) { ic.save(); ic.translate(x + dx, y + dy); ic.rotate(a); ic.fillStyle = '#2c8a5c'; ic.beginPath(); ic.ellipse(0, 0, 8, 20, 0, 0, 7); ic.fill(); ic.restore(); }
+        for (let q = 0; q < 6; q++) { ic.fillStyle = k % 2 ? '#c2264f' : '#ff7a2a'; ic.beginPath(); ic.ellipse(x + Math.cos(q * 1.047) * 13, y + Math.sin(q * 1.047) * 13, 10, 10, 0, 0, 7); ic.fill(); } ic.fillStyle = '#ffc64a'; ic.beginPath(); ic.arc(x, y, 8, 0, 7); ic.fill(); } }
+    for (const y of [0, 330, 660, 990]) { ic.fillStyle = '#8a1a48'; ic.fillRect(0, y, 512, 34); ic.fillStyle = '#ffb340'; ic.fillRect(0, y, 512, 5); ic.fillRect(0, y + 29, 512, 5); for (let x = 16; x < 512; x += 32) { ic.beginPath(); ic.arc(x, y + 17, 6, 0, 7); ic.fill(); } } }
+  const inlayTex = new T.CanvasTexture(inlay); inlayTex.colorSpace = T.SRGBColorSpace; inlayTex.anisotropy = 8; inlayTex.wrapS = T.RepeatWrapping;
+  const stone = std({ map: inlayTex, roughness: .35, envMapIntensity: .55, emissive: '#fff', emissiveMap: inlayTex, emissiveIntensity: .12 });
   const RIBS = [1, 1 - STEP, 1 - STEP * 2, 1 - STEP * 3, 1 - STEP * 4 + 2];
   for (const z of RIBS) {
     add(ribGeo, ribMat, 0, 0, z - .6); add(ribRim, brass, 0, 0, z + .02);
@@ -64,12 +74,14 @@ export async function start(section) {
     const side = i % 2 ? 1 : -1, g = new T.Group(), [photo, depth] = views[i]; depth.colorSpace = T.NoColorSpace;
     g.position.z = -STEP * i - 7.5; world.add(g);
     const a = photo.image.width / photo.image.height, box = W / H, crop = a > box ? [.9 * box / a, .9] : [.9, .9 * a / box];
-    const mat = new T.ShaderMaterial({ uniforms: { photo: { value: photo }, depth: { value: depth }, crop: { value: new T.Vector2(...crop) }, mid: { value: [.5, .45, .42][i] }, eye: { value: new T.Vector3() } },
+    const mat = new T.ShaderMaterial({ uniforms: { photo: { value: photo }, depth: { value: depth }, crop: { value: new T.Vector2(...crop) }, mid: { value: [.5, .45, .42][i] }, eye: { value: new T.Vector3() }, spot: { value: new T.Vector4(.5, .5, .2, .2) }, lit: { value: 0 }, t: { value: 0 } },
       vertexShader: 'varying vec2 p; varying vec3 at; void main(){ p = uv; at = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `varying vec2 p; varying vec3 at; uniform sampler2D photo, depth; uniform vec2 crop; uniform float mid; uniform vec3 eye;
+      fragmentShader: `varying vec2 p; varying vec3 at; uniform sampler2D photo, depth; uniform vec2 crop; uniform float mid; uniform vec3 eye; uniform vec4 spot; uniform float lit, t;
         void main(){ vec3 d = eye - at; vec2 dir = d.xy / max(d.z, .5) * vec2(.1, .07), uv = vec2(mid, .5) + (p - .5) * crop, q = uv; float was = 0.;
           for (int i = 0; i <= 28; i++) { float h = 1. - float(i) / 28.; q = uv - dir * (h - .75); float gap = texture2D(depth, q).r - h; if (gap >= 0.) { q -= dir / 28. * (gap / max(gap - was, .0001)); break; } was = gap; }
           gl_FragColor = texture2D(photo, clamp(q, .002, .998)) * smoothstep(0., .035, min(p.x, 1. - p.x)) ;
+          float e = length((q - spot.xy) / spot.zw), edge = abs(e - 1.); // light on the thing being talked about, with a gold line round it
+          gl_FragColor.rgb *= mix(1., mix(1.2, .3, smoothstep(.92, 1.25, e)), lit); gl_FragColor.rgb += lit * vec3(1., .55, .12) * (smoothstep(.045, .015, edge) * 1.3 + smoothstep(.3, 0., edge) * (.28 + .12 * sin(t * 4.)));
           gl_FragColor.a = 1.;
           #include <colorspace_fragment>
         }` });
@@ -79,7 +91,7 @@ export async function start(section) {
     add(rim(W, H, .07), brass, 0, .3, .36, g); add(rim(W + .7, H + .5, .045), brass, 0, .3, .36, g);
     add(new T.BoxGeometry(W + 1.3, .3, 1.5), stone, 0, .15, .1, g); add(new T.BoxGeometry(W + 1.34, .06, 1.54), brass, 0, .3, .1, g);
     for (const s of [-1, 1]) { const l = add(new T.LatheGeometry([v(0, 0), v(.2, 0), v(.24, .08), v(.12, .14), v(.1, .5), v(.2, .62), v(.26, .8), v(0, .72)], 20), brass, s * (W / 2 + .42), .3, .62, g), f = new T.Sprite(halo); f.scale.setScalar(1.3); f.position.set(l.position.x, 1.25, .62); g.add(f); add(new T.SphereGeometry(.09, 12, 10), glass, l.position.x, 1.2, .62, g).scale.y = 1.7; }
-    return { g, side, eye: mat.uniforms.eye.value, pane };
+    return { g, side, eye: mat.uniforms.eye.value, u: mat.uniforms, pane };
   });
 
   // Garden leaves round Gulmohar's door, stars over Saanjh, marigold petals everywhere
@@ -123,16 +135,25 @@ export async function start(section) {
     if (!loop?.on) draw(last);
   }
   let path = null, loop = null, last = 0, clock = 0, at = 0, mx = 0, my = 0, lx = 0, ly = 0;
-  const goal = () => { // 0 at the heading, 1 to 3 at the restaurants
-    const mid = innerHeight / 2, y = stops.map(e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2 - mid; });
-    if (y[0] >= 0) return 0;
-    for (let i = 0; i < 3; i++) if (y[i + 1] >= 0) return i + clamp(-y[i] / (y[i + 1] - y[i]), 0, 1);
-    return 3;
+  // The tour: walk to a door, bring its card, light up three things, walk on. t is the time spent in the present step.
+  const WALK = 3.4, READ = 3.1, bar = section.querySelector('.tour'), playBtn = bar.querySelector('button'), stopsEl = bar.querySelector('span');
+  let to = 0, from = 0, t = 0, phase = 'title', line = -1, playing = true, held = false;
+  stopsEl.innerHTML = cards.map((c, i) => `<button type="button" data-stop="${i + 1}" aria-pressed="false">${c.querySelector('h3').textContent}</button>`).join('');
+  const face2 = () => { title.classList.toggle('on', to === 0 && phase !== 'walk'); cards.forEach((c, i) => c.classList.toggle('on', to === i + 1 && phase !== 'walk')); lines.forEach((l, i) => l.forEach((e, k) => e.classList.toggle('lit', to === i + 1 && k === line))); stopsEl.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', to === i + 1)); playBtn.textContent = phase === 'end' ? 'Watch again' : playing ? 'Pause' : 'Play'; };
+  const walk = n => { from = at; to = n; t = 0; line = -1; phase = 'walk'; face2(); };
+  const look3 = k => { line = k; t = 0; phase = 'read'; face2(); };
+  playBtn.onclick = () => { if (phase === 'end') { playing = true; walk(1); } else { playing = !playing; face2(); } };
+  stopsEl.onclick = e => { const b = e.target.closest('button'); if (b) walk(+b.dataset.stop); };
+  cards.forEach((c, i) => { const box = c.lastElementChild; box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') held = true; }); box.addEventListener('pointerleave', () => { held = false; }); box.addEventListener('focusin', () => { held = true; }); box.addEventListener('focusout', () => { held = false; }); lines[i].forEach((l, k) => l.addEventListener('click', () => { playing = false; look3(k); })); });
+  const tour = dt => {
+    if (phase === 'walk') { t += dt; const k = clamp(t / (WALK * Math.max(1, Math.abs(to - from) * .8)), 0, 1); at = from + (to - from) * k; if (k >= 1) { at = to; if (to) look3(0); else { phase = 'title'; t = 0; face2(); } } return; }
+    if (!playing || held || phase === 'end') return; t += dt;
+    if (phase === 'title' && t > 2.6) walk(1); else if (phase === 'read' && t > READ) { if (line < 2) look3(line + 1); else if (to < 3) walk(to + 1); else { phase = 'end'; face2(); } }
   };
   const A = new T.Color(), look = new T.Euler(), extra = new T.Quaternion();
   function draw(now) {
     const dt = clamp((now - last) / 1000, 0, .05); last = now; clock += dt;
-    const g = goal(); at += (g - at) * (Math.abs(g - at) > 1.6 || !loop?.on ? 1 : 1 - Math.exp(-dt * 6));
+    if (loop?.on) tour(dt);
     const i = Math.min(2, Math.floor(at)), f = ease(clamp((at - i - .12) / .76, 0, 1)), u = (i + f) * 2, k = Math.min(5, Math.floor(u)), r = ease(u - k);
     path.getPoint(u / 6, cam.position); cam.quaternion.slerpQuaternions(poses[k].q, poses[k + 1].q, r);
     lx += (mx - lx) * .05; ly += (my - ly) * .05;
@@ -144,17 +165,19 @@ export async function start(section) {
     const a = MOODS[i], b = MOODS[i + 1]; A.copy(a[0]).lerp(b[0], f); scene.fog.color.copy(A); scene.background.copy(A); fill.color.copy(a[2]).lerp(b[2], f); wall.color.copy(a[3]).lerp(b[3], f); ribMat.color.copy(wall.color); starMat.opacity = clamp(i + f - 2, 0, 1);
     warm.forEach((l, n) => { l.color.copy(a[1]).lerp(b[1], f); l.position.set([-3, 3, 0][n], [4.6, 4.2, 5][n], cam.position.z - [1, 5, 12][n]); });
     doors.forEach(o => o.eye.copy(o.pane.worldToLocal(A2.copy(cam.position))));
+    doors.forEach((o, n) => { const now3 = to === n + 1 && phase !== 'walk' && line >= 0, k = 1 - Math.exp(-dt * 5), p = NOTICE[n][Math.max(0, line)]; o.u.t.value = clock; o.u.lit.value += ((now3 ? 1 : 0) - o.u.lit.value) * k; if (now3) o.u.spot.value.lerp(A4.set(...p), k); });
     lamps.forEach((l, n) => { l.rotation.z = Math.sin(clock * .8 + n) * .04; });
     petals.forEach((p, n) => { p.y -= p.v * dt; if (p.y < .02) p.y = 7; spot.position.set(p.x + Math.sin(clock * .5 + p.a) * .5, p.y, p.z); spot.rotation.set(clock * p.v * 4 + p.a, clock * p.v * 3, p.a); spot.scale.setScalar(p.s); spot.updateMatrix(); drift.setMatrixAt(n, spot.matrix); }); drift.instanceMatrix.needsUpdate = true;
     gl.render(scene, cam);
   }
-  const A2 = new T.Vector3();
+  const A2 = new T.Vector3(), A4 = new T.Vector4();
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 
   const el = gl.domElement; el.setAttribute('aria-hidden', 'true');
-  world.updateMatrixWorld(true); host.append(el); size(); at = goal(); draw(0);
+  world.updateMatrixWorld(true); host.append(el); size(); draw(0);
   if (gl.getContext().getError()) throw new Error('WebGL error');
-  section.classList.add('is3d');
+  section.classList.add('is3d'); face2();
   loop = runner(gl, host, draw, size);
+  window.hallTour = { show(n, k) { at = to = n; playing = false; look3(k); }, get state() { return { to, line, phase, playing, at }; } };
   el.addEventListener('webglcontextlost', () => { loop.stop(); el.remove(); section.classList.remove('is3d'); });
 }

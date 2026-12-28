@@ -12,11 +12,12 @@
     ? `<div class="qty"><button data-step="-1" data-id="${id}" aria-label="One less ${byId(id).name}">−</button><output>${cart[id]}</output><button data-step="1" data-id="${id}" aria-label="One more ${byId(id).name}">+</button></div>`
     : `<button class="add" data-step="1" data-id="${id}" aria-label="Add ${byId(id).name}">Add</button>`;
 
-  const courses = ['All', 'Signatures', 'Vegetarian', ...new Set(MENU.map(d => d.course))];
-  function drawChips() { $('#tChips').innerHTML = courses.map(c => `<button data-course="${c}" aria-pressed="${c === course}">${c}</button>`).join(''); }
+  const DIET = { Veg: 'veg', 'Non-veg': 'non', 'With egg': 'egg' };
+  const courses = ['All', 'Veg', 'Non-veg', 'With egg', 'Signatures', ...new Set(MENU.map(d => d.course))];
+  function drawChips() { $('#tChips').innerHTML = courses.map(c => `<button data-course="${c}" aria-pressed="${c === course}">${DIET[c] ? mark({ diet: DIET[c] }) : ''}${c}</button>`).join(''); }
   function drawList() {
     const q = $('#tSearch').value.trim().toLowerCase();
-    const list = MENU.filter(d => (course === 'All' || (course === 'Signatures' ? d.signature : course === 'Vegetarian' ? d.diet === 'veg' : d.course === course))
+    const list = MENU.filter(d => (course === 'All' || (course === 'Signatures' ? d.signature : DIET[course] ? d.diet === DIET[course] : d.course === course))
       && (!q || (d.name + d.text + d.made).toLowerCase().includes(q)));
     $('#tList').innerHTML = [...new Set(list.map(d => d.course))].map(c => `<h2>${c}</h2>` + list.filter(d => d.course === c).map(d =>
       `<div class="t-dish"><button class="t-open" data-dish="${d.id}"><b>${mark(d)}${d.name}</b><strong>${inr(d.price)}</strong><span>${d.text}</span></button><div class="t-side"><img src="img/${d.img}.jpg" alt="" loading="lazy"><div data-slot="${d.id}">${stepper(d.id)}</div></div></div>`).join('')).join('')

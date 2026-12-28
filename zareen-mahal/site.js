@@ -57,22 +57,39 @@ function showDish(id, extra = '') {
   // Menu
   const star = byId('thali');
   $('#feature').innerHTML = `<div class="pic" data-depth=".05"><img src="img/${star.img}.jpg" alt="${star.name}" loading="lazy"></div><div class="f-text"><h3>${star.name}</h3><p>${star.text}</p><button class="btn" data-dish="${star.id}">${inr(star.price)}, see what is on it</button></div>`;
-  let venue = 'dastaan';
+  let venue = 'dastaan', diet = 'all';
+  const DIETS = [['all', 'All'], ['veg', 'Veg'], ['egg', 'With egg'], ['non', 'Non-veg']];
   const drawMenu = () => {
     $('#venueTabs').innerHTML = VENUES.map(v => `<button data-venue="${v.id}" aria-pressed="${v.id === venue}">${v.name}</button>`).join('');
-    const list = MENU.filter(d => d.venue === venue && (!$('#vegOnly').checked || d.diet === 'veg'));
+    $('#diets').innerHTML = DIETS.map(([k, n]) => { const c = MENU.filter(d => d.venue === venue && (k === 'all' || d.diet === k)).length; return `<button data-diet="${k}" aria-pressed="${k === diet}"${c ? '' : ' disabled'}>${k === 'all' ? '' : mark({ diet: k })}${n} ${c}</button>`; }).join('');
+    const list = MENU.filter(d => d.venue === venue && (diet === 'all' || d.diet === diet));
     const v = VENUES.find(v => v.id === venue);
     $('#menuList').innerHTML = `<p>${v.kind}, open ${v.hours}</p>` + [...new Set(list.map(d => d.course))].map(c => `<h3 class="course">${c}</h3><div class="dishes">${list.filter(d => d.course === c).map(d => `<button class="dish" data-dish="${d.id}"><i class="pic" data-depth=".09"><img src="img/${d.img}.jpg" alt="" loading="lazy"></i><span><b>${mark(d)}${d.name}</b>${d.text}</span><strong>${inr(d.price)}</strong></button>`).join('')}</div>`).join('');
     window.Photos?.scan($('#menuList'));
   };
-  $$('[data-show]').forEach(a => a.addEventListener('click', () => { venue = a.dataset.show; drawMenu(); }));
+  $$('[data-show]').forEach(a => a.addEventListener('click', () => { venue = a.dataset.show; diet = 'all'; drawMenu(); }));
   $('#menu').addEventListener('click', e => {
-    const t = e.target.closest('[data-venue]'), d = e.target.closest('[data-dish]');
-    if (t) { venue = t.dataset.venue; drawMenu(); $(`[data-venue=${venue}]`).focus(); }
+    const t = e.target.closest('[data-venue]'), d = e.target.closest('[data-dish]'), k = e.target.closest('[data-diet]');
+    if (k) { diet = k.dataset.diet; drawMenu(); $(`[data-diet=${diet}]`).focus(); }
+    if (t) { venue = t.dataset.venue; if (!MENU.some(d => d.venue === venue && d.diet === diet)) diet = 'all'; drawMenu(); $(`[data-venue=${venue}]`).focus(); }
     if (d) showDish(d.dataset.dish);
   });
-  $('#vegOnly').onchange = drawMenu;
   drawMenu();
+
+  // Occasions: one panel open at a time
+  const HOSTS = [
+    ['Couples', 'o-couple', 'A stay for two', 2, 'Come for the weekend. Forget which day it is.', ['Dinner for two on the lake steps', 'Late checkout, always', 'A note and marigolds waiting in the room']],
+    ['Families', 'o-family', 'A family holiday', 5, 'Three generations, joined rooms, one long table.', ['Children under six stay free', 'Kite making and storytelling at five', 'Ramps, lifts and soft food for grandparents']],
+    ['Weddings', 'o-wedding', 'A wedding', 250, 'You marry. We worry about everything else.', ['Mandap in the courtyard or beside the water', 'Mehendi, sangeet and feast under one plan', 'Separate veg and non-veg wedding kitchens']],
+    ['Parties', 'o-party', 'A party', 60, 'Birthdays, anniversaries, or simply Saturday.', ['A terrace with its own bar and sound', 'Menus per head, so there are no surprises', 'Cars home for every guest who wants one']],
+    ['Vacations', 'o-vacation', 'A long vacation', 2, 'Stay a week. By Thursday we will know your tea.', ['Seventh night with our compliments', 'Boat at sunrise, old city by tuk-tuk', 'Laundry done while you are at the pool']]
+  ];
+  const panels = $('#panels');
+  panels.innerHTML = HOSTS.map(([n, img, , , line, list], i) => `<article class="panel${i === 2 ? ' open' : ''}"><img src="img/${img}.jpg" alt="" loading="lazy"><h3><button aria-expanded="${i === 2}" aria-controls="host-${i}">${n}</button></h3><div id="host-${i}"><p>${line}</p><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn" href="#reserve" data-host="${i}">Plan this</a></div></article>`).join('');
+  panels.addEventListener('click', e => {
+    const a = e.target.closest('[data-host]'), p = e.target.closest('.panel');
+    if (a) { $('#b-what').value = HOSTS[a.dataset.host][2]; $('#b-guests').value = HOSTS[a.dataset.host][3]; } else if (p) $$('.panel').forEach(x => { x.classList.toggle('open', x === p); x.querySelector('button').setAttribute('aria-expanded', x === p); });
+  });
 
   // Tap or scan demo
   const pick = $('#tableNo'), stage = $('#stage');

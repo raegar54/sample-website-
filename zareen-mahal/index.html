@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Zareen Mahal</title>
 <link rel="artifact-thumbnail" href="img/thumb.jpg">
-<meta name="claude:search" content="A concept website for a fictional Indian palace hotel with a fine-dining restaurant, garden café and rooftop bar. Visitors explore suites, interiors and a detailed photographic menu, and try table ordering: scanning a QR code or tapping an NFC card opens a phone page to order, pay the bill, call a steward and find social links, and a staff kitchen screen shows incoming orders. In 3D throughout: palace doors open, photos have real depth, scrolling walks through a palace hall, and a table card and phone can be turned. Garnet, rose and marigold styling.">
+<meta name="claude:search" content="A concept website for a fictional Indian palace hotel. A 3D night palace opens its gates to a courtyard with services. A self-running 3D tour highlights three restaurants. Rooms, photographic veg and non-veg menu, stays for couples, families, weddings, parties and vacations, and guest safety and insurance. Table ordering by QR code or NFC card opens a phone page to order, pay, call a steward and find social links; a kitchen screen shows orders. Garnet, rose and marigold styling.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A palace hotel with a fine-dining restaurant, a garden café and a rooftop bar.">
 <meta name="theme-color" content="#3a0b1c">
@@ -23,23 +23,42 @@
   <a class="logo" href="#top">Zareen Mahal</a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
   <nav id="links" aria-label="Primary">
-    <a href="#stay">Stay</a><a href="#dine">Dine</a><a href="#menu">Menu</a><a href="#table">Order at table</a><a href="#moments">Moments</a>
+    <a href="#stay">Stay</a><a href="#dine">Dine</a><a href="#menu">Menu</a><a href="#table">Order at table</a><a href="#occasions">Occasions</a><a href="#safe">Safety</a>
     <a class="btn" href="#reserve">Reserve</a>
   </nav>
 </header>
 
 <main>
-<section class="hero" id="top">
-  <div class="pic" data-depth=".045"><img src="img/hero.jpg" alt="The palace pavilion lit at dusk, reflected in its pool"></div>
-  <div class="hero-in">
-    <h1>Zareen Mahal</h1>
-    <p>A palace to stay in, three kitchens to linger in.</p>
-    <div class="row"><a class="btn" href="#reserve">Reserve your stay</a><a class="btn line" href="#menu">See the menu</a></div>
+<section class="arrive" id="top"><div class="a-pin">
+  <div class="hero">
+    <div class="pic"><img src="img/hero.jpg" alt="The palace pavilion lit at dusk, reflected in its pool"></div>
+    <div class="palace" aria-hidden="true"></div>
+    <div class="hero-in">
+      <h1>Zareen Mahal</h1>
+      <p>A palace to stay in, three kitchens to linger in.</p>
+      <div class="row"><a class="btn" href="#court" id="enter">Enter the palace</a><a class="btn line" href="#reserve">Reserve your stay</a></div>
+    </div>
   </div>
-</section>
+  <div class="court" id="court">
+    <div class="pic"><img src="img/court.jpg" alt="The palace courtyard at night, its arches lit gold"></div>
+    <div class="c-text">
+      <h2>The gates are open. So is the kitchen.</h2>
+      <ul id="services">
+        <li><b>Rooms and suites</b>From a courtyard room to a whole floor</li>
+        <li><b>Three kitchens</b>Veg and non-veg, cooked apart</li>
+        <li><b>Weddings</b>Thirty guests or four hundred</li>
+        <li><b>Families</b>Joined rooms, early dinners, a children’s hour</li>
+        <li><b>Couples</b>Private tables by the water</li>
+        <li><b>Pool and spa</b>Open from six in the morning</li>
+        <li><b>Safe and insured</b>You, and everything you bring</li>
+        <li><b>Airport cars</b>Met at the gate, day or night</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
 
 <section class="intro">
-  <div class="arch rise pic" data-depth=".09"><img src="img/arch.jpg" alt="White vaulted passage of repeating arches" loading="lazy"></div>
+  <div class="arch rise pic" data-depth=".09"><img src="img/balcony.jpg" alt="Carved sandstone arches leading to a sunlit balcony room" loading="lazy"></div>
   <div class="rise">
     <p class="hindi" lang="hi">ज़रीन महल</p>
     <h2>The name means golden palace. The gold is in the evenings.</h2>
@@ -54,31 +73,32 @@
   <div class="row arrows"><button class="round" id="prev" aria-label="Previous room">←</button><button class="round" id="next" aria-label="Next room">→</button></div>
 </section>
 
-<section class="dine" id="dine">
+<section class="dine" id="dine"><div class="d-pin">
   <div class="hall" aria-hidden="true"></div>
-  <div class="head rise"><h2>Three kitchens under one roof</h2><p class="walk-hint">Scroll to walk through the palace.</p></div>
-  <article class="venue rise">
+  <div class="head rise"><h2>Three kitchens under one roof</h2><p class="walk-hint">Sit back. The palace will show you round.</p></div>
+  <article class="venue rise" id="v-dastaan">
     <div class="pic"><img src="img/dastaan.jpg" alt="Dastaan dining room with red leather seating, copper hood and open kitchen" loading="lazy"></div>
     <div><h3>Dastaan</h3><p class="kind">Fine dining</p><p>The royal kitchens of Awadh and Hyderabad, cooked in front of you on charcoal and clay.</p>
-      <dl><dt>Look up</dt><dd>The hammered-copper hood over the open kitchen</dd><dt>Sit in</dt><dd>Garnet leather banquettes, spaced for quiet conversation</dd><dt>Ask for</dt><dd>The corner table facing the tandoor</dd></dl><a class="btn" href="#menu" data-show="dastaan">See the Dastaan menu</a></div>
+      <dl><div><dt>Look up</dt><dd>The hammered-copper hood over the open kitchen</dd></div><div><dt>Sit in</dt><dd>Garnet leather chairs, spaced for quiet conversation</dd></div><div><dt>Ask for</dt><dd>The corner table facing the tandoor</dd></div></dl><a class="btn" href="#menu" data-show="dastaan">See the Dastaan menu</a></div>
   </article>
-  <article class="venue flip rise">
+  <article class="venue flip rise" id="v-gulmohar">
     <div class="pic"><img src="img/gulmohar.jpg" alt="Gulmohar café under a glass roof with hanging plants" loading="lazy"></div>
     <div><h3>Gulmohar</h3><p class="kind">Garden café</p><p>Estate coffee, warm pastry and bazaar plates beneath a glass roof full of green.</p>
-      <dl><dt>Look up</dt><dd>Honeycomb timber frames and hand-woven cane lamps</dd><dt>Sit in</dt><dd>Bentwood chairs on terracotta tile</dd><dt>Ask for</dt><dd>The table behind the big fern, before ten</dd></dl><a class="btn" href="#menu" data-show="gulmohar">See the Gulmohar menu</a></div>
+      <dl><div><dt>Look up</dt><dd>Honeycomb timber frames and hand-woven cane lamps</dd></div><div><dt>Sit in</dt><dd>Bentwood chairs on terracotta tile</dd></div><div><dt>Ask for</dt><dd>The table behind the big fern, before ten</dd></div></dl><a class="btn" href="#menu" data-show="gulmohar">See the Gulmohar menu</a></div>
   </article>
-  <article class="venue rise">
+  <article class="venue rise" id="v-saanjh">
     <div class="pic"><img src="img/saanjh.jpg" alt="Saanjh terrace overlooking the water at sunset" loading="lazy"></div>
     <div><h3>Saanjh</h3><p class="kind">Rooftop bar</p><p>Named for the hour between day and night, which is exactly when you should arrive.</p>
-      <dl><dt>Look up</dt><dd>A sail canopy that opens to the stars</dd><dt>Sit in</dt><dd>Pale chairs along the water-side rail</dd><dt>Ask for</dt><dd>Anything smoked, just before sunset</dd></dl><a class="btn" href="#menu" data-show="saanjh">See the Saanjh menu</a></div>
+      <dl><div><dt>Look up</dt><dd>A sail canopy that opens to the stars</dd></div><div><dt>Sit in</dt><dd>Pale chairs along the water-side rail</dd></div><div><dt>Ask for</dt><dd>A seat facing the water, just before sunset</dd></div></dl><a class="btn" href="#menu" data-show="saanjh">See the Saanjh menu</a></div>
   </article>
-</section>
+  <div class="tour" role="group" aria-label="Kitchen tour"><button type="button" id="tPlay">Pause</button><span id="tStops"></span><a href="#menu">Skip to the menu</a></div>
+</div></section>
 
 <section class="menu" id="menu">
-  <div class="head rise"><h2>The menu, in full</h2><p>Touch any dish for its ingredients, allergens, spice and the drink we would pour with it.</p></div>
+  <div class="head rise"><h2>The menu, in full</h2><p>Veg and non-veg are cooked in separate kitchens. Touch any dish for its ingredients, allergens, spice and the drink we would pour with it.</p></div>
   <div class="feature rise" id="feature"></div>
   <div class="bar"><div class="chips" id="venueTabs" role="group" aria-label="Venue"></div>
-    <label class="check"><input type="checkbox" id="vegOnly"> Vegetarian only</label></div>
+    <div class="chips diets" id="diets" role="group" aria-label="Veg or non-veg"></div></div>
   <div id="menuList"></div>
   <p class="small">Sample menu and prices in rupees, before taxes.</p>
 </section>
@@ -101,12 +121,30 @@
   </div>
 </section>
 
+<section class="hosts" id="occasions">
+  <div class="head rise"><h2>What are we celebrating?</h2><p>Two people or four hundred. Tell us the occasion, and one person here will look after it from the first call to the last goodbye.</p></div>
+  <div class="panels" id="panels"></div>
+</section>
+
 <section class="moments" id="moments">
   <div class="head rise"><h2>Between meals</h2></div>
   <div class="trio">
     <figure class="rise"><div class="pic"><img src="img/pool.jpg" alt="Palm-lined pool at twilight" loading="lazy"></div><figcaption><h3>The palm pool</h3>Heated through winter, open from six in the morning.</figcaption></figure>
     <figure class="rise"><div class="pic"><img src="img/spa.jpg" alt="Warm oil poured for a massage" loading="lazy"></div><figcaption><h3>Abhyanga spa</h3>Ninety minutes of warm sesame oil and four practised hands.</figcaption></figure>
-    <figure class="rise"><div class="pic"><img src="img/wedding.jpg" alt="Long wedding table dressed with flowers" loading="lazy"></div><figcaption><h3>Weddings</h3>Courtyard ceremonies for thirty, or lawn feasts for four hundred.</figcaption></figure>
+    <figure class="rise"><div class="pic"><img src="img/pillars.jpg" alt="Lobby with carved pink sandstone pillars and glass globe lamps" loading="lazy"></div><figcaption><h3>The pillar hall</h3>Tea at four, a shelf of old maps, and the best breeze in the palace.</figcaption></figure>
+  </div>
+</section>
+
+<section class="safe" id="safe">
+  <div class="promise rise">
+    <svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 4l9 9 12-5 5 12 13 0 0 13 12 5-5 12 9 10-9 10 5 12-12 5 0 13-13 0-5 12-12-5-9 9-9-9-12 5-5-12-13 0 0-13-12-5 5-12-9-10 9-10-5-12 12-5 0-13 13 0 5-12 12 5z"/><path class="s-line" d="M60 30l24 9v18c0 16-10 27-24 33-14-6-24-17-24-33V39zM49 59l8 8 15-16"/></svg>
+    <h2>Sleep well. Somebody here is awake.</h2>
+    <p class="s-in">Every stay at Zareen Mahal includes guest and belongings insurance, from check-in to check-out.</p>
+    <div class="s-two">
+      <section><h3>You are looked after</h3><ul><li>Guards at every gate, day and night</li><li>Cameras in public areas only, never near rooms or the spa</li><li>A doctor on call, and trained first-aiders on each shift</li><li>Smoke alarms in every room and clear exits on every floor</li><li>A lifeguard whenever the pool is open</li><li>A women’s floor on request, with women on the desk</li></ul></section>
+      <section><h3>So are your things</h3><ul><li>A safe in your room, wide enough for a laptop</li><li>A vault for wedding jewellery, signed in and out by you</li><li>Luggage tagged at the door and handed only to you</li><li>Room doors that log every key used</li><li>Lost something? We search the same hour and post it home</li><li>Cars parked by us are covered by us</li></ul></section>
+    </div>
+    <p class="small">Sample services. The hotel confirms its own cover, limits and terms before this page goes live.</p>
   </div>
 </section>
 
@@ -114,7 +152,7 @@
   <div class="pic"><img src="img/plating.jpg" alt="A plated course set down at a candlelit table" loading="lazy"></div>
   <form id="book">
     <h2>Reserve</h2>
-    <label class="field wide">I would like<select id="b-what"><option>A room or suite</option><option>A table at Dastaan</option><option>A table at Gulmohar</option><option>A table at Saanjh</option><option>To plan a celebration</option></select></label>
+    <label class="field wide">I would like<select id="b-what"><option>A room or suite</option><option>A table at Dastaan</option><option>A table at Gulmohar</option><option>A table at Saanjh</option><option>A stay for two</option><option>A family holiday</option><option>A wedding</option><option>A party</option><option>A long vacation</option></select></label>
     <label class="field">Name<input id="b-name" autocomplete="name" required></label>
     <label class="field">Phone<input id="b-phone" type="tel" autocomplete="tel" pattern="[0-9+\-\s]{7,16}" title="7 to 16 digits" required></label>
     <label class="field">Date<input id="b-date" type="date" required></label>
@@ -192,8 +230,8 @@
 <script src="table.js"></script>
 <script src="photos.js"></script>
 <script src="depth.js"></script>
+<script src="smooth.js"></script>
 <!-- Keeps typed form values when the hosted preview updates -->
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
