@@ -5,6 +5,9 @@ window.HOTEL = {
   // Leave empty to use whatever address the page is opened from.
   siteUrl: 'https://claude.ai/artifact/FtnYBZi4YwgoU2HUGL8agr',
   tables: 24,
+  // false: guests choose to pay now or later. true: the kitchen gets an order only once it is paid.
+  // A table address ending in "-prepay" shows the pay-first style on its own, for presentations.
+  payFirst: false,
   taxRate: 0.05,
   wifi: { network: 'ZareenMahal-Guest', password: 'welcome-sample' },
   phone: '+91 00000 00000',
@@ -16,5 +19,5 @@ window.HOTEL = {
     { icon: 'star', label: 'Google review', text: 'Tell us how we did', url: 'https://www.google.com/maps' }
   ]
 };
-window.tableUrl = n => (HOTEL.siteUrl || location.href.split('#')[0].replace(/cards\.html.*$/, 'index.html')) + '#table-' + n;
+window.tableUrl = (n, first) => (HOTEL.siteUrl || location.href.split('#')[0].replace(/cards\.html.*$/, 'index.html')) + '#table-' + n + (first ? '-prepay' : '');
 window.qrSvg = text => { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); };

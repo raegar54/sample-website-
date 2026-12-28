@@ -83,8 +83,11 @@
   <div class="tap-text rise">
     <h2>Sit down. Tap. Dinner is on its way.</h2>
     <p>Every table carries a small brass card. Hold a phone to it, or scan the code, and the table's own page opens. There is no app to install.</p>
-    <ul class="ticks"><li>Full photo menu, with orders tied to the table number</li><li>Call a steward, ask for water or pay the bill by UPI, card, cash or to your room</li><li>Instagram, Facebook, website, reviews and Wi-Fi in one place</li></ul>
+    <ul class="ticks"><li>Full photo menu, with orders tied to the table number</li><li>Pay while ordering, or at the end of the meal</li><li>UPI, card, net banking, cash or charge to room</li><li>Instagram, Facebook, website, reviews and Wi-Fi in one place</li></ul>
     <label class="field">Try it as table <select id="tableNo"></select></label>
+    <fieldset id="payStyle"><legend>How guests pay</legend>
+      <label><input type="radio" name="style" value="choice" checked><span>Guest chooses</span></label><label><input type="radio" name="style" value="first"><span>Pay first</span></label>
+      <p id="payStyleText" role="status"></p></fieldset>
     <div class="row"><button class="btn" id="tapBtn">Tap phone to card</button><a class="btn line" id="openTable" href="#table-7">Open table page</a><a class="btn line" href="#kitchen">Kitchen screen</a></div>
     <p class="small">You can also scan the code on this card with your own phone.</p>
   </div>
@@ -157,10 +160,11 @@
   <div id="cartLines"></div>
   <label class="field">Note for the kitchen<textarea id="cartNote" rows="2" maxlength="300" placeholder="Allergies, less spice, birthday candle"></textarea></label>
   <div id="cartSum"></div>
-  <button class="btn" id="placeBtn">Send to kitchen</button><p class="small" id="cartMsg" role="status"></p>
+  <button class="btn" id="payNowBtn">Pay now and order</button><button class="btn line" id="placeBtn">Order now, pay later</button><p class="small" id="firstNote" hidden>The kitchen starts as soon as you have paid.</p><p class="small" id="cartMsg" role="status"></p>
 </dialog>
 <dialog id="pay" aria-label="Your bill">
   <button class="x" data-close aria-label="Close">×</button><h2>Your bill</h2>
+  <p id="payHold" hidden>The kitchen starts as soon as this is paid.</p>
   <form id="payForm">
     <div id="payLines"></div>
     <p class="pay-h">Add a tip for the team</p><div class="chips" id="payTips"></div>

@@ -145,6 +145,15 @@ body[data-view=table]{background:var(--rose) url(img/bg-rose.jpg) center/cover f
 .dish span{opacity:1}.menu .dish{color:#fff}.small{opacity:1}
 [src*=d-thali]{object-position:78% 50%}
 
+/* Pay now, pay later or pay first */
+#payStyle{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}#payStyle legend{font-weight:600;margin-bottom:8px}#payStyle p{width:100%;min-height:3.2em}
+#payStyle label{position:relative;cursor:pointer}#payStyle input{position:absolute;inset:0;opacity:0;cursor:pointer}#payStyle span{display:flex;align-items:center;min-height:46px;padding:0 20px;border:1px solid var(--garnet);border-radius:99px}
+#payStyle :checked+span{background:var(--garnet);color:#fff;font-weight:600}#payStyle :focus-visible+span{outline:3px solid var(--garnet);outline-offset:3px}
+#cart .btn.line{margin-top:10px;border-color:var(--garnet)}#cart .btn.line:hover,#payDemo .btn.line:hover{background:var(--rose)}#firstNote{margin-top:10px;text-align:center}
+.t-held{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.t-held .btn{flex:1 1 auto;padding:0 16px}
+#payHold{background:#ffe3a6;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+.k-tag{margin:0 auto 0 14px;padding:3px 12px;border-radius:99px;background:var(--rose);font-weight:600;font-size:15px}.k-tag.yes{background:#bfeccb}
+
 /* Bill and payment */
 #pay{padding:28px 24px}#pay h2{font-size:32px;margin-bottom:12px}#payForm>.btn,#payDemo .btn{width:100%;margin-top:16px}
 .pay-h{font-weight:600;margin:18px 0 8px}#paySum{margin:14px 0 6px;border-top:1px solid #ecd3cf}

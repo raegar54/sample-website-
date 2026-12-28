@@ -10,7 +10,8 @@
   ];
   let bill = null, way = '', tip = 0, pending = null;
   // On the server, online payment appears only when Razorpay keys are set. In a preview it is simulated.
-  const ways = () => WAYS.filter(w => !w.online || Orders.mode !== 'server' || HOTEL.payOnline);
+  window.canPayOnline = () => Orders.mode !== 'server' || !!HOTEL.payOnline;
+  const ways = () => WAYS.filter(w => w.online ? canPayOnline() : !bill.onlineOnly);
   const sums = () => { const sub = bill.lines.reduce((a, l) => a + l.dish.price * l.qty, 0), tax = Math.round(sub * (1 + HOTEL.taxRate)) - sub, extra = Math.round(sub * tip / 100); return { sub, tax, extra, total: sub + tax + extra }; };
 
   function draw() {
@@ -73,9 +74,11 @@
   };
   $('#payDemoNo').onclick = () => { $('#payDemo').hidden = true; $('#payForm').hidden = false; };
 
+  // held: the kitchen is waiting for this payment. onlineOnly: hide cash, machine and room.
   // b: { table, orders: [ids], lines: [{ dish, qty }], placed(billId) }
   window.openBill = b => {
     bill = b; tip = 0; say('');
+    $('#payHold').hidden = !b.held;
     if (!ways().some(w => w.id === way)) way = '';
     $('#payWays').innerHTML = ways().map(w => `<label><input type="radio" name="way" value="${w.id}"><span><b>${w.label}</b><small>${w.text}</small></span></label>`).join('');
     $('#payForm').hidden = false; $('#payDemo').hidden = true;

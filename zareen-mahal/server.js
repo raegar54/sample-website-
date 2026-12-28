@@ -55,7 +55,8 @@ function ticket(b) {
     return { id: i.id, qty: i.qty };
   });
   const sub = items.reduce((a, i) => a + prices.get(i.id) * i.qty, 0);
-  return { ...t, items, note: String(b.note ?? '').slice(0, 300), total: Math.round(sub * (1 + HOTEL.taxRate)) };
+  const prepay = !!HOTEL.payFirst || b.prepay === true; // held back from the kitchen until paid
+  return { ...t, items, ...(prepay && { prepay, held: true, open: false }), note: String(b.note ?? '').slice(0, 300), total: Math.round(sub * (1 + HOTEL.taxRate)) };
 }
 const billsFor = ids => [...orders.values()].filter(t => t.kind === 'bill' && t.orders.some(o => ids.includes(o)));
 function bill(b, t) {
@@ -75,6 +76,28 @@ function bill(b, t) {
   return out;
 }
 
+// Marks a bill's orders as paid, which releases any held ones to the kitchen. Undoing it takes them back.
+function applyPaid(b, paid) {
+  b.orders.map(id => orders.get(id)).forEach(o => save(paid
+    ? { ...o, paidBy: b.id, held: false, open: isOpen(o.status), ...(o.held && { at: Date.now() }) }
+    : { ...o, paidBy: null, ...(o.prepay && o.status === 'new' && { held: true, open: false }) }));
+}
+const isOpen = s => s !== 'served' && s !== 'cancelled';
+// Guest actions on an order the kitchen has not received
+function held(id, action) {
+  const o = orders.get(id);
+  if (o?.kind !== 'order') throw fail(404, 'Not found');
+  if (action === 'release') {
+    if (HOTEL.payFirst) throw fail(409, 'Payment comes first');
+    if (o.held) save({ ...o, held: false, prepay: false, open: true, at: Date.now() });
+  } else {
+    if (!o.held) throw fail(409, 'The kitchen already has this order');
+    billsFor([id]).filter(x => !x.paid).forEach(x => save({ ...x, status: 'cancelled', open: false }));
+    save({ ...o, held: false, status: 'cancelled', open: false });
+  }
+  return { id };
+}
+
 // Razorpay
 async function razorpay(path, data) {
   const r = await fetch(RAZORPAY_API + '/v1' + path, { method: data ? 'POST' : 'GET', signal: AbortSignal.timeout(10000), body: data && JSON.stringify(data),
@@ -83,12 +106,13 @@ async function razorpay(path, data) {
   return r.json();
 }
 const signed = (data, secret, sig) => typeof sig === 'string' && same(crypto.createHmac('sha256', secret).update(data).digest('hex'), sig);
-const payInfo = t => ({ id: t.id, ...(t.online && { pay: { key: RZP_KEY, order: t.rzpOrder, amount: t.total * 100 } }) });
+const payInfo = t => ({ id: t.id, held: t.held, ...(t.online && { pay: { key: RZP_KEY, order: t.rzpOrder, amount: t.total * 100 } }) });
 function markPaid(id, payment) {
   const t = orders.get(id);
   if (t.paid) return;
   const others = billsFor(t.orders).filter(x => x.id !== id);
-  save({ ...t, paid: true, payment, status: 'new', open: true, ...(others.some(x => x.paid) && { refund: true }) }); // open, so staff see it
+  save({ ...t, paid: true, payment, status: 'new', open: true, ...(others.some(x => x.paid) ? { refund: 'twice' } : t.orders.some(o => orders.get(o).status === 'cancelled') && { refund: 'cancelled' }) }); // open, so staff see it
+  if (!others.some(x => x.paid)) applyPaid(t, true);
   others.filter(x => !x.paid && x.status !== 'cancelled').forEach(x => save({ ...x, status: 'cancelled', open: false }));
 }
 // Trust nothing but Razorpay's own record: right order, right amount, money captured.
@@ -139,9 +163,16 @@ async function api(req, id, ip) {
     const { status } = await body(req), t = orders.get(id);
     if (!t) throw fail(404, 'Not found');
     if (!['new', 'cooking', 'ready', 'served', 'cancelled'].includes(status)) throw fail(400, 'Unknown status');
+    if (t.held) throw fail(409, 'Waiting for payment');
     if (t.kind === 'bill' && t.online && !t.paid) throw fail(409, 'Razorpay has not confirmed this payment');
     if (t.kind === 'bill' && !t.online && status !== 'cancelled' && billsFor(t.orders).some(x => x.id !== id && x.paid)) throw fail(409, 'Already paid another way');
-    save({ ...t, status, ...(t.kind === 'bill' && !t.online && { paid: status === 'served' }), open: status !== 'served' && status !== 'cancelled' });
+    save({ ...t, status, ...(t.kind === 'bill' && !t.online && { paid: status === 'served' }), open: isOpen(status) });
+    if (t.kind === 'bill' && !t.online && t.paid !== (status === 'served')) applyPaid(t, status === 'served');
+    if (t.kind === 'order' && t.paidBy) { // a paid order was cancelled, or the cancellation undone
+      const b = orders.get(t.paidBy);
+      if (status === 'cancelled') save({ ...b, refund: 'cancelled', status: 'new', open: true });
+      else if (t.status === 'cancelled' && b.refund === 'cancelled') save({ ...b, refund: null });
+    }
     return { id };
   }
   throw fail(405, 'Not allowed');
@@ -151,11 +182,11 @@ const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/jav
 const PUBLIC = /^\/(index\.html|cards\.html|styles\.css|(config|menu|site|orders|pay|kitchen|table)\.js|(img|fonts|vendor)\/[\w-]+\.(jpg|svg|woff2|js))$/;
 http.createServer(async (req, res) => {
   const ip = (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
-  const url = req.url.split('?')[0], m = url.match(/^\/api\/orders(?:\/([0-9a-f]{32})(\/confirm)?)?$/), hook = url === '/api/razorpay';
+  const url = req.url.split('?')[0], m = url.match(/^\/api\/orders(?:\/([0-9a-f]{32})(?:\/(confirm|release|discard))?)?$/), hook = url === '/api/razorpay';
   const send = (code, type, data) => { res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': m || hook || !/jpg|woff2/.test(url) ? 'no-cache' : 'public, max-age=86400' }); res.end(data); };
   try {
     if (hook && req.method === 'POST') return send(200, 'application/json', JSON.stringify(await webhook(req)));
-    if (m?.[2] && req.method === 'POST') return send(200, 'application/json', JSON.stringify(await confirm(req, m[1])));
+    if (m?.[2] && req.method === 'POST') return send(200, 'application/json', JSON.stringify(m[2] === 'confirm' ? await confirm(req, m[1]) : held(m[1], m[2])));
     if (m && !m[2]) return send(200, 'application/json', JSON.stringify(await api(req, m[1], ip)));
     const file = url === '/' ? '/index.html' : url;
     if (!PUBLIC.test(file)) return send(404, 'text/plain', 'Not found');

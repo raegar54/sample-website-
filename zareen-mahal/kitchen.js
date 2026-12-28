@@ -24,13 +24,13 @@
     }
     if (t.kind === 'bill') {
       el.className = 'k-call' + (t.refund ? ' refund' : t.paid ? ' paid' : '');
-      el.innerHTML = `<b>Table ${esc(t.table)}</b><span>${t.refund ? 'Paid twice, refund ' : t.paid ? 'Paid ' : ''}${inr(+t.total || 0)}, ${wayName(t.method)}${t.demo ? ' (demo)' : ''}${t.method === 'room' ? `: room ${esc(t.room)}, ${esc(t.name)}` : ''}</span><time></time>
+      el.innerHTML = `<b>Table ${esc(t.table)}</b><span>${t.refund === 'cancelled' ? 'Order cancelled, refund ' : t.refund ? 'Paid twice, refund ' : t.paid ? 'Paid ' : ''}${inr(+t.total || 0)}, ${wayName(t.method)}${t.demo ? ' (demo)' : ''}${t.method === 'room' ? `: room ${esc(t.room)}, ${esc(t.name)}` : ''}</span><time></time>
         <button data-id="${esc(t.id)}" data-to="served">${t.paid ? 'Done' : 'Mark paid'}</button>${t.paid ? '' : `<button class="k-no" data-id="${esc(t.id)}" data-to="cancelled">Decline</button>`}`;
       return;
     }
     const [to, label] = NEXT[t.status] || NEXT.new;
     el.className = 'k-card';
-    el.innerHTML = `<header><h3>Table ${esc(t.table)}</h3><time></time></header>
+    el.innerHTML = `<header><h3>Table ${esc(t.table)}</h3><span class="k-tag${t.paidBy ? ' yes' : ''}">${t.paidBy ? 'Paid' : 'Pay later'}</span><time></time></header>
       <ul>${lines(t).map(l => `<li><b>${l.qty}</b><span>${mark(l.dish)}${l.dish.name}<small>${VENUES.find(v => v.id === l.dish.venue).name}</small></span></li>`).join('')}</ul>
       ${t.note ? `<p class="k-note">${esc(t.note)}</p>` : ''}
       <div class="k-foot"><button class="btn" data-id="${esc(t.id)}" data-to="${to}">${label}</button>${t.status === 'new' ? `<button class="k-no" data-id="${esc(t.id)}" data-to="cancelled">Cancel</button>` : ''}</div>`;
@@ -46,7 +46,7 @@
     cards.forEach((c, id) => { if (!ids.has(id)) { c.el.remove(); cards.delete(id); } });
     list.forEach(t => {
       let c = cards.get(t.id);
-      const sig = JSON.stringify([t.status, t.items, t.note, t.request, t.paid, t.total, t.refund]);
+      const sig = JSON.stringify([t.status, t.items, t.note, t.request, t.paid, t.total, t.refund, t.paidBy]);
       if (!c) cards.set(t.id, c = { el: document.createElement('article') });
       c.t = t;
       if (c.sig !== sig) {

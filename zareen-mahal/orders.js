@@ -40,18 +40,46 @@ window.Orders = (() => {
     if (mode === 'device') writeLocal([...readLocal().filter(t => t.id !== id), { id, ...full }]);
   }
 
+  const load = async id => mode === 'shared' ? (await db.doc('orders/' + id).get()).data() : readLocal().find(t => t.id === id);
+  const change = async (id, c) => { if (mode === 'shared') await db.doc('orders/' + id).update(c); else writeLocal(readLocal().map(t => t.id === id ? { ...t, ...c } : t)); };
+  // Previews only: paying a bill releases its waiting orders to the kitchen, and undoing it takes them back.
+  async function applyPaid(bill, id, paid) {
+    for (const oid of bill.orders || []) {
+      const o = await load(oid);
+      if (!o) continue;
+      await change(oid, paid ? { paidBy: id, held: false, open: isOpen(o.status), ...(o.held && { at: Date.now() }) }
+        : { paidBy: null, ...(o.prepay && o.status === 'new' && { held: true, open: false }) });
+    }
+  }
+
   return {
     ready, isOpen, newId,
     get mode() { return mode; },
     setPin(p) { pin = p; try { sessionStorage.setItem('zareen-pin', p); } catch {} },
 
-    // ticket: { kind: 'order' | 'request', table, items: [{ id, qty }], note, request }
+    // ticket: { kind: 'order' | 'request', table, items: [{ id, qty }], note, request, prepay }
+    // A prepay order is held back from the kitchen until its bill is paid.
     async send(ticket, id = newId()) {
       await ready;
-      const full = { ...ticket, status: 'new', open: true, at: Date.now() };
-      if (mode === 'server') await api('/orders', { method: 'POST', body: JSON.stringify({ id, ...ticket }) });
+      const full = { ...ticket, status: 'new', open: !ticket.prepay, held: !!ticket.prepay, at: Date.now() };
+      if (mode === 'server') {
+        const r = await api('/orders', { method: 'POST', body: JSON.stringify({ id, ...ticket }) });
+        if (r.held && !ticket.prepay) await this.release(id); // an earlier try got through as pay-now
+      }
       else await put(id, full);
       return id;
+    },
+
+    // Guest: send a held order to the kitchen now and pay later.
+    async release(id) {
+      if (mode === 'server') return api(`/orders/${id}/release`, { method: 'POST', body: '{}' });
+      await change(id, { held: false, prepay: false, open: true, at: Date.now() });
+    },
+    // Guest: take back an order that the kitchen has not received.
+    async discard(id, billId) {
+      if (mode === 'server') return api(`/orders/${id}/discard`, { method: 'POST', body: '{}' });
+      if (billId) await change(billId, { status: 'cancelled', open: false });
+      await change(id, { status: 'cancelled', held: false, open: false });
     },
 
     // bill: { kind: 'bill', table, orders: [ids], tip, method, online, room, name }
@@ -103,10 +131,16 @@ window.Orders = (() => {
 
     // extra: { paid } for bills in previews. The server decides that by itself.
     async setStatus(id, status, extra = {}) {
-      const change = { status, open: isOpen(status), ...extra };
       if (mode === 'server') await api('/orders/' + id, { method: 'PATCH', body: JSON.stringify({ status }) });
-      else if (mode === 'shared') await db.doc('orders/' + id).update(change);
-      else writeLocal(readLocal().map(t => t.id === id ? { ...t, ...change } : t));
+      else {
+        const before = await load(id);
+        await change(id, { status, open: isOpen(status), ...extra });
+        if (before?.kind === 'bill' && 'paid' in extra && !!before.paid !== extra.paid) await applyPaid(before, id, extra.paid);
+        if (before?.kind === 'order' && before.paidBy) {
+          if (status === 'cancelled') await change(before.paidBy, { refund: 'cancelled', status: 'new', open: true });
+          else if (before.status === 'cancelled') await change(before.paidBy, { refund: null });
+        }
+      }
     }
   };
 })();

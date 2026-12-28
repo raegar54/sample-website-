@@ -26,6 +26,16 @@ Needs Node 18 or later. There is nothing to install.
 - Orders are appended to `data/orders.jsonl`, so they survive a restart. Use a host with a permanent disk and run a single copy.
 - The server ignores prices sent by phones and works them out from `menu.js`. Restart it after editing the menu.
 
+### When guests pay
+`payFirst` in `config.js` sets the style for the whole site:
+
+- `false`: the guest picks **Pay now and order** or **Order now, pay later**.
+- `true`: the kitchen receives an order only once it is paid. The server enforces this.
+
+To present the pay-first style without changing settings, use a table address ending in `-prepay`, such as `#table-7-prepay`. The switch in the "Order at table" section does this for you.
+
+If a paid order is cancelled, the kitchen screen shows a refund notice. Refund it in Razorpay or in person.
+
 ### Payments
 Cash, card machine and charge-to-room work as soon as the server runs: staff see the request and press **Mark paid**. Staff must check the room number and surname against the booking before accepting a room charge.
 

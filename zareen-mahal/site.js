@@ -74,14 +74,17 @@ function showDish(id, extra = '') {
   // Tap or scan demo
   const pick = $('#tableNo'), stage = $('#stage');
   pick.innerHTML = Array.from({ length: HOTEL.tables }, (_, i) => `<option${i === 6 ? ' selected' : ''}>${i + 1}</option>`).join('');
-  const setTable = () => { const n = pick.value; $('#tentNo').textContent = $('#popNo').textContent = n; $('#openTable').href = '#table-' + n; $('#qr').innerHTML = qrSvg(tableUrl(n)); };
+  const payFirst = () => $('#payStyle input:checked').value === 'first';
+  const setTable = () => { const n = pick.value; $('#tentNo').textContent = $('#popNo').textContent = n; const first = payFirst(); $('#openTable').href = '#table-' + n + (first ? '-prepay' : ''); $('#qr').innerHTML = qrSvg(tableUrl(n, first));
+    $('#payStyleText').textContent = first ? 'The kitchen receives the order only once it is paid. Good for cafés and busy counters.' : 'Two buttons on the order: pay now, or order now and pay later. Good for a long dinner.'; };
+  $('#payStyle').onchange = () => setTable();
   pick.onchange = setTable; setTable();
   $('#tapBtn').onclick = () => {
     const n = pick.value;
     stage.classList.add('armed'); void stage.offsetWidth;
     stage.classList.add('tapped');
     setTimeout(() => stage.classList.remove('armed'), 500);
-    setTimeout(() => { location.hash = 'table-' + n; stage.classList.remove('tapped'); }, 1900);
+    setTimeout(() => { location.hash = 'table-' + n + (payFirst() ? '-prepay' : ''); stage.classList.remove('tapped'); }, 1900);
   };
 
   // Reservation (demo: nothing is sent)
