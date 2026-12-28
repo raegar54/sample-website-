@@ -1,10 +1,10 @@
 // The way in. It plays by itself: the street at dusk, up to the porch, the oak doors open, then a look round the room.
 {
-  const sec = $('.arrive'), box = $('#film'), items = $$('#services li'), names = items.map(e => [$('b', e).textContent, e.style.getPropertyValue('--hue')]), HOLD = 3.6;
+  const sec = $('.arrive'), box = $('#film'), items = $$('#services li'), names = items.map(e => [$('b', e).textContent, e.style.getPropertyValue('--hue')]), HOLD = 2.7;
   const TAGS = ['Our espresso bar', 'Two menus, clearly marked', 'Two chairs, one lamp', 'Seats twenty-four', 'Out through this side', 'Crayons in the drawer', 'Sockets under the bench', 'Still warm at ten'];
   // Where each service is in the photo of the room: centre and size of the ring, as parts of the photo
   const SPOT = [[.60, .41, .10, .10], [.37, .30, .10, .13], [.13, .56, .13, .11], [.70, .63, .16, .12], [.10, .34, .09, .15], [.19, .88, .17, .11], [.93, .63, .065, .15], [.457, .58, .07, .12]];
-  if (!calm && window.WebGL2RenderingContext && location.protocol !== 'file:' && !navigator.connection?.saveData) {
+  if (!calm && window.WebGL2RenderingContext && location.protocol !== 'file:') {
     sec.classList.add('live'); const bar = Walk.controls($('#aBar'), names, HOLD), tag = $('#aTag');
     Walk.start({
       box, base: 'assets/img/', hold: HOLD, tag, under: .9, aim: a => a > 1 ? [.12, .34] : [0, .3],

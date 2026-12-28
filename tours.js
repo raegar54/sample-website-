@@ -17,7 +17,7 @@
     ['The Oak Room', '#c3a6ff', 'A door that shuts, a screen, and tables for up to 24.', 0, [['meeting', [.8, .53, .2, .13, 'Fast Wi-Fi, HDMI and lunch without a pause'], [.2, .28, .13, .18, 'Fresh flowers before you arrive']], ['party', [.49, .53, .07, .08, 'The cake comes out on your signal']]]],
     ['Smoking terrace', '#ff7fa8', 'Outdoors, behind a glass wall and its own door, so no smoke comes inside. Adults only.', 0, [['terrace', [.28, .79, .14, .12, 'A long fire, lit from six'], [.62, .73, .19, .13, 'Deep sofas, far from every other table']]]]
   ];
-  const can = !calm && window.WebGL2RenderingContext && location.protocol !== 'file:' && !navigator.connection?.saveData, HOLD = 3;
+  const can = !calm && window.WebGL2RenderingContext && location.protocol !== 'file:', HOLD = 3;
 
   function tour({ box, tag, places, aim, top, bar, show }) {
     const shots = places.flatMap((p, i) => p[4].map(([img, ...spots]) => ({ img, relief: .11, stops: spots.map(s => ({ at: [s[0], s[1]], r: [s[2], s[3]], hue: p[1], zoom: 1.32, say: s[4], hold: s[5], place: i })) }))), stops = shots.flatMap(s => s.stops), first = i => stops.findIndex(s => s.place === i);

@@ -126,7 +126,7 @@ void main(){
     // Runs only while on screen. If a device cannot keep up, the picture gets a little softer instead of slower.
     let running = false, seen = false, last = 0, slow = 0, count = 0;
     const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; const s = Math.min(devicePixelRatio, 1.75) * fine; W = canvas.width = Math.round(w * s); H = canvas.height = Math.round(h * s); asp = w / h; if (!running && last) draw(0); };
-    const frame = now => { if (!running) return; const gone = (now - last) / 1000; last = now; draw(Math.min(gone, .25)); if (gone < .4) { slow += gone; if (++count === 24) { if (slow / 24 > .024 && fine > .45) { fine *= .8; size(); } slow = count = 0; } } requestAnimationFrame(frame); };
+    const frame = now => { if (!running) return; const gone = Math.max(0, now - last) / 1000; last = now; draw(Math.min(gone, .25)); if (gone < .4) { slow += gone; if (++count === 24) { if (slow / 24 > .024 && fine > .45) { fine *= .8; size(); } slow = count = 0; } } requestAnimationFrame(frame); };
     const check = () => { const g = seen && !document.hidden && (document.body.dataset.view || 'site') === 'site'; if (g === running) return; running = g; if (g) { last = performance.now(); slow = count = 0; requestAnimationFrame(frame); } };
     await get(intro[0] || shots[0]); 
     size(); draw(0); if (gl.getError()) throw new Error('WebGL error'); box.append(canvas); box.classList.add('walking');

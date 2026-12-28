@@ -18,6 +18,7 @@ Run `python3 -m http.server` and visit http://localhost:8000. Opening `index.htm
 - `tours.js`: places for couples and the corners of the house
 - `walk.js`: draws those walks through photos, with depth, opening doors and coloured rings
 - `auto.js`: moves the other sections on by themselves
+- `motion.js`: if a device has animations turned off, offers a Play button instead
 - `ride.js`: plays the whole page from top to bottom, with a pause button in the header. What it shows in each section is listed at the end of `index.html`. Remove `Ride.start` there to switch it off
 - `photos.js`: photo depth. `smooth.js`: softer mouse-wheel scrolling
 - With reduced motion, no WebGL or a data saver, everything falls back to still photos and plain layout.

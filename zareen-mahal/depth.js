@@ -6,7 +6,7 @@
   // The way in. It plays by itself: through the gate at night, up to the palace, in at the golden door, then round the courtyard.
   const pics = window.Photos?.ok && location.protocol !== 'file:', arrive = $('.arrive');
   if (!calm && pics) {
-    const items = $$('#services li'), names = items.map(e => [e.querySelector('b').textContent, e.style.getPropertyValue('--hue')]), HOLD = 3.6, tag = $('#aTag'), bar = Walk.controls($('#aBar'), names, HOLD); let begun = false;
+    const items = $$('#services li'), names = items.map(e => [e.querySelector('b').textContent, e.style.getPropertyValue('--hue')]), HOLD = 2.7, tag = $('#aTag'), bar = Walk.controls($('#aBar'), names, HOLD); let begun = false;
     // Where each service is in the photo of the courtyard: centre and size of the ring, as parts of the photo
     const SPOT = [[.5, .205, .15, .07, 'Your windows, second floor'], [.5, .635, .07, .11, 'All three kitchens, this way'], [.5, .93, .13, .08, 'The mandap stands here'], [.75, .70, .08, .07, 'Grandparents’ favourite sofa'], [.27, .885, .08, .08, 'Table for two, by candlelight'], [.075, .72, .06, .15, 'Down this side to the pool'], [.5, .385, .14, .075, 'Someone is always awake up here'], [.94, .76, .05, .14, 'Your car waits outside']];
     arrive.classList.add('live');
@@ -63,7 +63,7 @@
 
   // The 3D table loads when it is about to be seen. If anything fails, the flat card and phone stay.
   const stage = $('#stage');
-  if (window.WebGL2RenderingContext && !navigator.connection?.saveData) {
+  if (window.WebGL2RenderingContext) {
     soon(stage, '700px', () => {
       const now = () => ({ table: $('#tableNo').value, svg: $('#qr').innerHTML });
       import('./scene.js').then(m => m.start(stage, now())).then(s => { const n = now(); s.set(n.table, n.svg); window.stage3d = s; }).catch(e => { console.info('3D table not available, showing the flat one:', e.message); });

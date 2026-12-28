@@ -3,7 +3,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let to = 0, at = 0, going = false, before = 0;
   const step = now => {
-    const dt = Math.min(.05, (now - before) / 1000); before = now;
+    const dt = Math.min(.12, Math.max(0, now - before) / 1000); before = now;
     if (Math.abs(scrollY - at) > 3) { going = false; return; } // something else moved the page
     at += (to - at) * (1 - Math.exp(-dt * 9));
     if (Math.abs(to - at) < .5) { scrollTo({ top: to, behavior: 'instant' }); going = false; return; }

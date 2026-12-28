@@ -2,7 +2,7 @@
 // One WebGL canvas draws every visible photo, so a page full of them stays light. If it cannot run, the plain photos stay.
 {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const board = document.createElement('canvas'), gl = !calm && !navigator.connection?.saveData && board.getContext('webgl2', { alpha: false, antialias: false });
+  const board = document.createElement('canvas'), gl = !calm && board.getContext('webgl2', { alpha: false, antialias: false });
   const VERT = `#version 300 es
 out vec2 p; void main(){ p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = vec4(p.x * 2. - 1., 1. - p.y * 2., 0., 1.); }`;
   const FRAG = `#version 300 es
