@@ -32,8 +32,16 @@ window.Orders = (() => {
     await Promise.race([found, new Promise(r => setTimeout(r, 8000))]);
   })();
 
+  async function put(id, full) {
+    if (mode === 'shared') {
+      try { await db.doc('orders/' + id).set(full); }
+      catch (e) { if (!['invalid_argument', 'not_granted', 'capability_disabled'].includes(e.code)) throw e; mode = 'device'; }
+    }
+    if (mode === 'device') writeLocal([...readLocal().filter(t => t.id !== id), { id, ...full }]);
+  }
+
   return {
-    ready, isOpen,
+    ready, isOpen, newId,
     get mode() { return mode; },
     setPin(p) { pin = p; try { sessionStorage.setItem('zareen-pin', p); } catch {} },
 
@@ -42,12 +50,25 @@ window.Orders = (() => {
       await ready;
       const full = { ...ticket, status: 'new', open: true, at: Date.now() };
       if (mode === 'server') await api('/orders', { method: 'POST', body: JSON.stringify({ id, ...ticket }) });
-      if (mode === 'shared') {
-        try { await db.doc('orders/' + id).set(full); }
-        catch (e) { if (!['invalid_argument', 'not_granted', 'capability_disabled'].includes(e.code)) throw e; mode = 'device'; }
-      }
-      if (mode === 'device') writeLocal([...readLocal(), { id, ...full }]);
+      else await put(id, full);
       return id;
+    },
+
+    // bill: { kind: 'bill', table, orders: [ids], tip, method, online, room, name }
+    // Resolves to { pay } with Razorpay details when the server takes the payment online.
+    // The server works out the total itself. `total` is only used in previews.
+    async sendBill(bill, id, total) {
+      await ready;
+      if (mode === 'server') return api('/orders', { method: 'POST', body: JSON.stringify({ id, ...bill }) });
+      await put(id, { ...bill, total, paid: false, status: 'new', open: !bill.online, at: Date.now() });
+      return {};
+    },
+    // Asks the server to check a finished Razorpay payment. The money may have moved, so retry before giving up.
+    async confirm(id, r) {
+      for (let i = 0; ; i++) {
+        try { return await api(`/orders/${id}/confirm`, { method: 'POST', body: JSON.stringify({ payment: r.razorpay_payment_id, signature: r.razorpay_signature }) }); }
+        catch (e) { if (i === 3) throw Object.assign(e, { paying: true }); await new Promise(ok => setTimeout(ok, 1500)); }
+      }
     },
 
     // Follow one ticket (guest side). Calls back with the ticket.
@@ -80,8 +101,9 @@ window.Orders = (() => {
       return () => { ended = true; stop(); };
     },
 
-    async setStatus(id, status) {
-      const change = { status, open: isOpen(status) };
+    // extra: { paid } for bills in previews. The server decides that by itself.
+    async setStatus(id, status, extra = {}) {
+      const change = { status, open: isOpen(status), ...extra };
       if (mode === 'server') await api('/orders/' + id, { method: 'PATCH', body: JSON.stringify({ status }) });
       else if (mode === 'shared') await db.doc('orders/' + id).update(change);
       else writeLocal(readLocal().map(t => t.id === id ? { ...t, ...change } : t));

@@ -22,12 +22,18 @@
       el.innerHTML = `<b>Table ${esc(t.table)}</b><span>${esc(t.request)}</span><time></time><button data-id="${esc(t.id)}" data-to="served">Done</button>`;
       return;
     }
+    if (t.kind === 'bill') {
+      el.className = 'k-call' + (t.refund ? ' refund' : t.paid ? ' paid' : '');
+      el.innerHTML = `<b>Table ${esc(t.table)}</b><span>${t.refund ? 'Paid twice, refund ' : t.paid ? 'Paid ' : ''}${inr(+t.total || 0)}, ${wayName(t.method)}${t.demo ? ' (demo)' : ''}${t.method === 'room' ? `: room ${esc(t.room)}, ${esc(t.name)}` : ''}</span><time></time>
+        <button data-id="${esc(t.id)}" data-to="served">${t.paid ? 'Done' : 'Mark paid'}</button>${t.paid ? '' : `<button class="k-no" data-id="${esc(t.id)}" data-to="cancelled">Decline</button>`}`;
+      return;
+    }
     const [to, label] = NEXT[t.status] || NEXT.new;
     el.className = 'k-card';
     el.innerHTML = `<header><h3>Table ${esc(t.table)}</h3><time></time></header>
       <ul>${lines(t).map(l => `<li><b>${l.qty}</b><span>${mark(l.dish)}${l.dish.name}<small>${VENUES.find(v => v.id === l.dish.venue).name}</small></span></li>`).join('')}</ul>
       ${t.note ? `<p class="k-note">${esc(t.note)}</p>` : ''}
-      <footer><button class="btn" data-id="${esc(t.id)}" data-to="${to}">${label}</button>${t.status === 'new' ? `<button class="k-no" data-id="${esc(t.id)}" data-to="cancelled">Cancel</button>` : ''}</footer>`;
+      <div class="k-foot"><button class="btn" data-id="${esc(t.id)}" data-to="${to}">${label}</button>${t.status === 'new' ? `<button class="k-no" data-id="${esc(t.id)}" data-to="cancelled">Cancel</button>` : ''}</div>`;
   }
   function times() {
     cards.forEach(c => { const m = mins(c.t); c.el.querySelector('time').textContent = m ? m + ' min' : 'Just now'; c.el.classList.toggle('late', c.t.status !== 'ready' && m >= 20); });
@@ -40,12 +46,12 @@
     cards.forEach((c, id) => { if (!ids.has(id)) { c.el.remove(); cards.delete(id); } });
     list.forEach(t => {
       let c = cards.get(t.id);
-      const sig = JSON.stringify([t.status, t.items, t.note, t.request]);
+      const sig = JSON.stringify([t.status, t.items, t.note, t.request, t.paid, t.total, t.refund]);
       if (!c) cards.set(t.id, c = { el: document.createElement('article') });
       c.t = t;
       if (c.sig !== sig) {
         c.sig = sig; fill(c.el, t);
-        const home = $(t.kind === 'request' ? '#kCalls' : `#k-${t.status in NEXT ? t.status : 'new'}`);
+        const home = $(t.kind !== 'order' ? '#kCalls' : `#k-${t.status in NEXT ? t.status : 'new'}`);
         home.append(c.el);
         [...home.children].sort((a, b) => at(a) - at(b)).forEach((e, i) => { if (home.children[i] !== e) home.insertBefore(e, home.children[i]); });
       }
@@ -56,7 +62,7 @@
   function filter() {
     const n = { new: 0, cooking: 0, ready: 0 };
     cards.forEach(c => {
-      if (c.t.kind === 'request') return;
+      if (c.t.kind !== 'order') return;
       const show = station === 'all' || lines(c.t).some(l => l.dish.venue === station);
       c.el.hidden = !show; if (show) n[c.t.status in n ? c.t.status : 'new']++;
     });
@@ -73,11 +79,12 @@
     const c = cards.get(id), from = c?.t.status;
     btn.disabled = true;
     try {
-      await Orders.setStatus(id, to);
-      if (c?.t.kind === 'order' && (to === 'served' || to === 'cancelled')) {
+      const bill = c?.t.kind === 'bill', wasPaid = !!c?.t.paid;
+      await Orders.setStatus(id, to, bill ? { paid: wasPaid || to === 'served' } : {});
+      if (c && c.t.kind !== 'request' && (to === 'served' || to === 'cancelled')) {
         const u = $('#kUndo'); u.hidden = false;
-        u.querySelector('span').textContent = `Table ${c.t.table} ${to}`;
-        u.querySelector('button').onclick = () => { u.hidden = true; Orders.setStatus(id, from).catch(() => { $('#kState').textContent = 'Undo did not save'; }); };
+        u.querySelector('span').textContent = `Table ${c.t.table} ${bill ? (to === 'served' ? 'bill settled' : 'bill declined') : to}`;
+        u.querySelector('button').onclick = () => { u.hidden = true; Orders.setStatus(id, from, bill ? { paid: wasPaid } : {}).catch(() => { $('#kState').textContent = 'Undo did not save'; }); };
         clearTimeout(undoTimer); undoTimer = setTimeout(() => { u.hidden = true; }, 8000);
       }
     } catch { $('#kState').dataset.s = 'lost'; $('#kState').textContent = 'That change did not save. Please try again.'; }

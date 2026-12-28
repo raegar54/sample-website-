@@ -46,25 +46,52 @@
   });
 
   // Orders sent from this phone, followed until they are served
-  let mine = [], watching = [], sendId = null;
+  let mine = [], bills = new Map(), watching = [], sendId = null;
   const STEPS = { new: 0, cooking: 1, ready: 2, served: 3 };
+  const billOf = o => o.bill && bills.get(o.bill)?.t;
+  const unpaid = () => mine.filter(o => o.t && o.t.status !== 'cancelled' && !billOf(o)?.paid);
+  const items = t => (t.items || []).map(i => ({ dish: byId(i.id), qty: +i.qty || 0 })).filter(l => l.dish);
   function drawStatus() {
-    const live = mine.filter(o => o.t);
+    const live = mine.filter(o => o.t), due = unpaid();
     $('#tStatus').hidden = !live.length;
-    $('#tStatus').innerHTML = live.map(({ t }) => {
-      const n = (t.items || []).reduce((a, i) => a + (+i.qty || 0), 0), stage = STEPS[t.status];
+    const orders = live.filter(({ t }, i) => i < 3 || t.status !== 'served').map(({ t }) => {
+      const n = items(t).reduce((a, l) => a + l.qty, 0), stage = STEPS[t.status];
       const head = `<b>Your order</b>, ${n} ${n === 1 ? 'item' : 'items'}`;
       if (t.status === 'cancelled') return `<div>${head}<p>The kitchen could not take this order. A steward will help you.</p></div>`;
       return `<div>${head}<ol>${['Received', 'Cooking', 'Coming out', 'Served'].map((s, i) => `<li class="${i <= stage ? 'on' : ''}">${s}</li>`).join('')}</ol></div>`;
-    }).join('') + (Orders.mode === 'device' ? '<p class="small">Preview: this order is only on this device. <a href="#kitchen">Open the kitchen screen</a> to move it along.</p>' : '');
+    }).join('');
+    const seen = [...bills.values()].map(b => b.t).filter(Boolean).map(t => {
+      if (t.paid) return `<p class="paid"><b>Paid ${inr(+t.total || 0)}</b>${t.demo ? ' (demo, no money moved)' : ''}, ${wayName(t.method)}. Receipt ${t.id.slice(0, 8).toUpperCase()}. Thank you.</p>`;
+      if (t.status === 'cancelled') return due.some(o => o.bill === t.id) ? '<p>We could not complete that way of paying. Please choose another.</p>' : '';
+      return t.online ? '' : `<p>${wayName(t.method)}, ${inr(+t.total || 0)}. A steward is coming to you.</p>`;
+    }).join('');
+    const asked = due.length && due.every(o => { const b = billOf(o); return b && b.open && !b.online; });
+    $('#tStatus').innerHTML = orders + seen + (due.length ? `<button class="btn" id="tPay">${asked ? 'Pay another way' : 'View bill and pay'}</button>` : '')
+      + (Orders.mode === 'device' ? '<p class="small">Preview: this order is only on this device. <a href="#kitchen">Open the kitchen screen</a> to move it along.</p>' : '');
   }
+  const mineKey = () => 'zareen-mine-' + table;
   function follow() {
     watching.forEach(f => f());
-    // Shows this phone's last three orders from the past four hours
-    mine = (store.get('zareen-mine-' + table) || []).filter(o => Date.now() - o.at < 4 * 3600e3).slice(-3).reverse();
+    // This phone's orders from the past four hours, newest first
+    mine = (store.get(mineKey()) || []).filter(o => Date.now() - o.at < 4 * 3600e3).reverse();
+    bills = new Map(mine.filter(o => o.bill).map(o => [o.bill, {}]));
     drawStatus();
-    watching = mine.map(o => Orders.watch(o.id, t => { o.t = t; drawStatus(); }));
+    watching = [...mine.map(o => Orders.watch(o.id, t => { o.t = t; drawStatus(); })),
+      ...[...bills].map(([id, b]) => Orders.watch(id, t => { b.t = t; drawStatus(); }))];
   }
+  function bill() {
+    const due = unpaid();
+    if (!due.length) return false;
+    const lines = new Map();
+    due.forEach(o => items(o.t).forEach(l => lines.set(l.dish.id, { dish: l.dish, qty: (lines.get(l.dish.id)?.qty || 0) + l.qty })));
+    const ids = due.map(o => o.id), k = mineKey(), forTable = table;
+    openBill({ table, orders: ids, lines: [...lines.values()], placed(billId) {
+      store.set(k, (store.get(k) || []).map(o => ids.includes(o.id) ? { ...o, bill: billId } : o));
+      if (table === forTable) follow();
+    } });
+    return true;
+  }
+  $('#tStatus').addEventListener('click', e => { if (e.target.id === 'tPay') bill(); });
   $('#placeBtn').onclick = async () => {
     const btn = $('#placeBtn'), forTable = table;
     btn.disabled = true; btn.textContent = 'Sending'; $('#cartMsg').textContent = '';
@@ -73,13 +100,14 @@
       const id = await Orders.send({ kind: 'order', table, note: $('#cartNote').value.trim(), items: Object.entries(cart).map(([id, qty]) => ({ id, qty })) }, sendId);
       sendId = null;
       const k = 'zareen-mine-' + forTable;
-      store.set(k, [...(store.get(k) || []).slice(-9), { id, at: Date.now() }]);
+      store.set(k, [...(store.get(k) || []).slice(-29), { id, at: Date.now() }]);
       cart = {}; store.set('zareen-cart-' + forTable, cart); $('#cartNote').value = ''; drawCart(); $('#cart').close();
       if (table === forTable) { follow(); scrollTo({ top: 0, behavior: 'smooth' }); }
     } catch { $('#cartMsg').textContent = 'That did not reach the kitchen. Please try again or call a steward.'; }
     btn.textContent = 'Send to kitchen'; btn.disabled = !count();
   };
   $$('[data-call]').forEach(b => b.onclick = async () => {
+    if (b.dataset.call === 'Bill' && bill()) return;
     b.disabled = true;
     try { await Orders.send({ kind: 'request', table, request: b.dataset.call }); toast(Orders.mode === 'device' ? 'Preview: saved on this device only' : 'Sent. We are on our way'); }
     catch { toast('That did not send. Please wave to a steward'); }

@@ -145,6 +145,15 @@ body[data-view=table]{background:var(--rose) url(img/bg-rose.jpg) center/cover f
 .dish span{opacity:1}.menu .dish{color:#fff}.small{opacity:1}
 [src*=d-thali]{object-position:78% 50%}
 
+/* Bill and payment */
+#pay{padding:28px 24px}#pay h2{font-size:32px;margin-bottom:12px}#payForm>.btn,#payDemo .btn{width:100%;margin-top:16px}
+.pay-h{font-weight:600;margin:18px 0 8px}#paySum{margin:14px 0 6px;border-top:1px solid #ecd3cf}
+#payWays{border:0;padding:0;display:grid;gap:8px;margin-top:16px}#payWays label{display:flex;gap:14px;align-items:center;min-height:60px;padding:8px 16px;border:1px solid #d9b3b3;border-radius:14px;cursor:pointer}#payWays label:has(:checked){background:#ffe3a6;border-color:var(--garnet)}
+#payWays input{width:22px;height:22px;accent-color:var(--garnet)}#payWays b,#payWays small{display:block}#payWays small{font-size:14px;color:var(--soft)}
+#payRoom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}#payMsg:not(:empty){margin-top:12px;font-weight:600;color:#a3200f}#pay .small{margin-top:12px}
+.btn:disabled{opacity:.55;cursor:default}#tPay{width:100%;margin-top:14px}#tStatus .paid{color:#fff}
+.k-call.paid{background:#bfeccb}.k-call.refund{background:#ffc9bf;outline:3px solid #e0402a}.k-call .k-no{background:none;color:var(--ink);border:1px solid var(--garnet)}.k-call span{min-width:0}
+
 /* Kitchen screen: large type, read from a distance */
 body[data-view=kitchen]{background:#2a0514;color:#fff}
 #kitchenView{padding:16px clamp(12px,2vw,32px) 96px;min-height:100dvh}
@@ -161,7 +170,7 @@ body[data-view=kitchen]{background:#2a0514;color:#fff}
 .k-card.late time{background:#c22a17;color:#fff;border-radius:99px;padding:2px 12px}
 .k-card ul{list-style:none;padding:0;margin:10px 0}.k-card li{display:grid;grid-template-columns:36px minmax(0,1fr);padding:9px 0;border-top:1px solid #ecd3cf;font-size:19px;line-height:1.3}.k-card li small{display:block;font-size:14px;color:var(--soft)}
 .k-note{background:#ffe3a6;border-radius:10px;padding:10px 12px;font-weight:600;font-size:18px;margin-bottom:12px;overflow-wrap:anywhere}
-.k-card footer{all:unset;display:flex;gap:10px}.k-card .btn{flex:1;min-height:54px;font-size:18px}.k-no{min-height:54px;padding:0 16px;border:1px solid var(--soft);border-radius:99px;background:none}
+.k-foot{display:flex;gap:10px}.k-card .btn{flex:1;min-height:54px;font-size:18px}.k-no{min-height:54px;padding:0 16px;border:1px solid var(--soft);border-radius:99px;background:none}
 #kUndo{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:8px 8px 8px 22px;background:#fff;color:var(--ink);border-radius:99px;box-shadow:0 10px 30px #0008;white-space:nowrap}#kUndo button{background:var(--garnet);color:#fff}
 @media(max-width:760px){.k-cols{grid-template-columns:minmax(0,1fr)}}
 

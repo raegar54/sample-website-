@@ -8,6 +8,7 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html`, or run `python
 | `menu.js` | Every dish: price, ingredients, allergens, spice, portion, pairing, photo |
 | `styles.css` | Colours at the top; backgrounds near the end |
 | `orders.js` | Carries orders between phones and the kitchen |
+| `pay.js` | The bill and ways to pay |
 | `kitchen.js` | Staff screen, at `#kitchen` |
 | `server.js` | Small server for real use: receives orders, protects the kitchen with a PIN |
 | `cards.html` | Staff page: print QR cards, write NFC tags (Chrome on Android) |
@@ -25,12 +26,23 @@ Needs Node 18 or later. There is nothing to install.
 - Orders are appended to `data/orders.jsonl`, so they survive a restart. Use a host with a permanent disk and run a single copy.
 - The server ignores prices sent by phones and works them out from `menu.js`. Restart it after editing the menu.
 
+### Payments
+Cash, card machine and charge-to-room work as soon as the server runs: staff see the request and press **Mark paid**. Staff must check the room number and surname against the booking before accepting a room charge.
+
+UPI, cards, net banking and wallets need the business's own Razorpay account:
+
+1. Get API keys from the Razorpay dashboard and start the server with `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Use the `rzp_test_` keys first.
+2. Add a webhook to `https://your-domain.com/api/razorpay` for `payment.authorized` and `payment.captured`, and set the same secret as `RAZORPAY_WEBHOOK_SECRET`. It records payments even if the guest's phone loses signal.
+3. Make a test payment and a small real one, then refund it, before opening to guests.
+
+Keep the keys out of the code and out of git. Refunds are made in the Razorpay dashboard. Each bill covers the orders sent from one phone.
+
 Without the server, the hosted preview shares orders only between people who may edit it, and a plain copy keeps them in one browser.
 
 ## Before going live
 1. Choose the domain first, then print the cards: each QR code contains the address.
 2. Anyone who has a table's address can open it from anywhere, so staff should glance at the table before cooking, and use Cancel if nobody is there.
-3. Payment is not included. Guests ask for the bill and pay staff.
+3. The bill on the phone is not a GST tax invoice. Issue that from the billing system, and set the right `taxRate` with the client's accountant.
 4. Replace the fictional name, menu, allergens, prices, links, Wi-Fi and photos. The kitchen must confirm all allergen information.
 
 Photos: [Unsplash](https://unsplash.com/license). Fonts: Marcellus, Mulish, Rozha One (OFL). QR: qrcode-generator (MIT).
