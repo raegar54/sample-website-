@@ -1,6 +1,7 @@
 // Serves the site and passes orders from tables to the kitchen. No dependencies.
 // KITCHEN_PIN=... PUBLIC_URL=https://... PORT=8080 node server.js
-const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), zlib = require('zlib');
+const zipped = new Map();
 const { PORT = 8080, PUBLIC_URL = '', TRUST_PROXY, DATA_DIR = path.join(__dirname, 'data') } = process.env;
 const { RAZORPAY_KEY_ID: RZP_KEY, RAZORPAY_KEY_SECRET: RZP_SECRET, RAZORPAY_WEBHOOK_SECRET: RZP_HOOK, RAZORPAY_API = 'https://api.razorpay.com' } = process.env;
 const ONLINE = !!(RZP_KEY && RZP_SECRET);
@@ -179,11 +180,11 @@ async function api(req, id, ip) {
 }
 
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2' };
-const PUBLIC = /^\/(index\.html|cards\.html|styles\.css|(config|menu|site|orders|pay|kitchen|table)\.js|(img|fonts|vendor)\/[\w-]+\.(jpg|svg|woff2|js))$/;
+const PUBLIC = /^\/(index\.html|cards\.html|styles\.css|(config|menu|site|orders|pay|kitchen|table|depth|scene)\.js|(img|fonts|vendor)\/[\w-]+\.(jpg|svg|woff2|js))$/;
 http.createServer(async (req, res) => {
   const ip = (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
   const url = req.url.split('?')[0], m = url.match(/^\/api\/orders(?:\/([0-9a-f]{32})(?:\/(confirm|release|discard))?)?$/), hook = url === '/api/razorpay';
-  const send = (code, type, data) => { res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': m || hook || !/jpg|woff2/.test(url) ? 'no-cache' : 'public, max-age=86400' }); res.end(data); };
+  const send = (code, type, data) => { res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': m || hook || !/jpg|woff2|vendor/.test(url) ? 'no-cache' : 'public, max-age=86400' }); res.end(data); };
   try {
     if (hook && req.method === 'POST') return send(200, 'application/json', JSON.stringify(await webhook(req)));
     if (m?.[2] && req.method === 'POST') return send(200, 'application/json', JSON.stringify(m[2] === 'confirm' ? await confirm(req, m[1]) : held(m[1], m[2])));
@@ -192,6 +193,10 @@ http.createServer(async (req, res) => {
     if (!PUBLIC.test(file)) return send(404, 'text/plain', 'Not found');
     let data = await fs.promises.readFile(path.join(__dirname, file));
     if (file === '/config.js') data += `\nHOTEL.api = '/api';\nHOTEL.payOnline = ${ONLINE};\nHOTEL.siteUrl = ${JSON.stringify(PUBLIC_URL)};\n`;
+    if (file.startsWith('/vendor/') && /\bgzip\b/.test(req.headers['accept-encoding'])) { // the 3D library is large
+      if (!zipped.has(file)) zipped.set(file, zlib.gzipSync(data));
+      res.setHeader('Content-Encoding', 'gzip'); res.setHeader('Vary', 'Accept-Encoding'); data = zipped.get(file);
+    }
     send(200, TYPES[file.split('.').pop()], data);
   } catch (e) {
     if (!e.code || typeof e.code !== 'number') { console.error(e); return send(500, 'application/json', '{"error":"Server error"}'); }

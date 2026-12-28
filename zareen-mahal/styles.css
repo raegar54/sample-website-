@@ -45,7 +45,7 @@ main>.intro>*{margin:0}
 .hindi{font:clamp(60px,9vw,130px)/1.25 Rozha,serif;color:var(--gold)}.intro .hindi{font-size:clamp(60px,9vw,130px);max-width:none}
 
 .stay{background:var(--rose)}
-.rooms{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:none}
+.rooms{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-block:28px 12px;margin-top:-28px;scrollbar-width:none}
 .room{flex:0 0 min(560px,86%);scroll-snap-align:start}
 .room .ph{aspect-ratio:4/3;overflow:hidden;border-radius:6px}.room h3{margin:18px 0 4px}
 .room dl{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px;font-size:15px}.room dl div{display:flex;gap:6px}.room dt{color:var(--soft)}.room dd{margin:0;font-weight:600}
@@ -144,6 +144,22 @@ body[data-view=table]{background:var(--rose)}
 body[data-view=table]{background:var(--rose) url(img/bg-rose.jpg) center/cover fixed}
 .dish span{opacity:1}.menu .dish{color:#fff}.small{opacity:1}
 [src*=d-thali]{object-position:78% 50%}
+
+/* Depth and 3D */
+#gate{display:none}.gate-on #gate{display:grid;place-items:end center;position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none;animation:g-out .5s 2.7s both}
+.g-box{position:relative;height:min(94vh,150vw);aspect-ratio:3/4;perspective:1300px;transform-origin:50% 62%;animation:g-walk 2s 1.1s cubic-bezier(.6,0,.5,1) both}
+.g-box svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.g-box path{fill:#4a0a24}.g-box .g-rim{fill:none;stroke:var(--gold);stroke-width:5;vector-effect:non-scaling-stroke}
+.g-light{position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 60%,#ffe3a6,#ffb34000);animation:g-glow 1.8s .6s both}
+.door{position:absolute;top:0;bottom:0;width:50%;background:radial-gradient(circle at var(--h) 56%,#ffe3a6 0 5px,#b8761f 6px 15px,#0000 16px),linear-gradient(#ffb340,#ffb340) var(--h2) 0/3px 100% no-repeat,url(img/jaali.svg) center/72px,linear-gradient(var(--a),#8f1a48,#4a0a24 70%);box-shadow:inset 0 0 0 10px #5d0f2e,inset 0 0 0 12px #c98a2e;animation:1.9s .6s cubic-bezier(.6,0,.3,1) both}
+.left{left:0;transform-origin:0 50%;--h:calc(100% - 38px);--h2:100%;--a:100deg;animation-name:g-left}.right{right:0;transform-origin:100% 50%;--h:38px;--h2:0;--a:260deg;animation-name:g-right}
+@keyframes g-left{to{transform:rotateY(-104deg)}}@keyframes g-right{to{transform:rotateY(104deg)}}@keyframes g-walk{to{transform:scale(4.5)}}@keyframes g-glow{30%{opacity:1}to{opacity:0}}@keyframes g-out{to{opacity:0}}
+.hero>img{inset:-4%;width:108%;height:108%}.hero>img,.hero-in{will-change:translate}
+.deep{transform:perspective(1100px) rotateX(calc(var(--s,0)*-11deg + var(--rx,0deg))) rotateY(var(--ry,0deg)) scale(calc(1 - max(var(--s,0),0)*.05))}
+.lean{transition:transform .25s ease-out}.js .room .ph{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(calc(var(--o,0)*-20deg + var(--ry,0deg))) scale(calc(1 - max(var(--o,0),var(--o,0)*-1)*.06))}
+.deep,.room .ph{box-shadow:0 26px 44px -22px #3a0b1c80}.trio .deep,.intro .deep{box-shadow:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;border-radius:12px}.stage canvas:active{cursor:grabbing}.stage canvas:focus-visible{outline-color:var(--garnet)}
+.stage.is3d .tent,.stage.is3d .phone{visibility:hidden}.turn-hint{display:none}.is3d .turn-hint{display:block;position:absolute;z-index:1;bottom:0;width:100%;text-align:center;font-size:15px;font-weight:600;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.js .room .ph{transform:none}}
 
 /* Pay now, pay later or pay first */
 #payStyle{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}#payStyle legend{font-weight:600;margin-bottom:8px}#payStyle p{width:100%;min-height:3.2em}

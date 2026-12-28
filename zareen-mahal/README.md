@@ -1,6 +1,6 @@
 # Zareen Mahal: palace hotel, restaurant and café concept
 
-Plain HTML, CSS and JavaScript, no build step. Open `index.html`, or run `python3 -m http.server`.
+Plain HTML, CSS and JavaScript, no build step. Run `python3 -m http.server` and open the address it shows. Opening `index.html` directly also works, but shows the flat table card, because browsers block 3D files opened from disk.
 
 | File | What it holds |
 |---|---|
@@ -11,6 +11,8 @@ Plain HTML, CSS and JavaScript, no build step. Open `index.html`, or run `python
 | `pay.js` | The bill and ways to pay |
 | `kitchen.js` | Staff screen, at `#kitchen` |
 | `server.js` | Small server for real use: receives orders, protects the kitchen with a PIN |
+| `depth.js` | Palace doors, moving layers and turning photos |
+| `scene.js` | The 3D table card and phone (three.js) |
 | `cards.html` | Staff page: print QR cards, write NFC tags (Chrome on Android) |
 
 ## How table ordering works
@@ -55,4 +57,4 @@ Without the server, the hosted preview shares orders only between people who may
 3. The bill on the phone is not a GST tax invoice. Issue that from the billing system, and set the right `taxRate` with the client's accountant.
 4. Replace the fictional name, menu, allergens, prices, links, Wi-Fi and photos. The kitchen must confirm all allergen information.
 
-Photos: [Unsplash](https://unsplash.com/license). Fonts: Marcellus, Mulish, Rozha One (OFL). QR: qrcode-generator (MIT).
+Photos: [Unsplash](https://unsplash.com/license). Fonts: Marcellus, Mulish, Rozha One (OFL). QR: qrcode-generator (MIT). 3D: three.js (MIT). The 3D parts switch off for visitors who ask for reduced motion or data saving, and on devices without WebGL 2. The table page never loads them.

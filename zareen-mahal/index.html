@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Zareen Mahal</title>
 <link rel="artifact-thumbnail" href="img/thumb.jpg">
-<meta name="claude:search" content="A concept website for a fictional Indian palace hotel with a fine-dining restaurant, garden café and rooftop bar. Visitors explore suites, interiors and a detailed photographic menu, and try table ordering: scanning a QR code or tapping an NFC card opens a phone page to order, pay the bill, call a steward and find social links, and a staff kitchen screen shows incoming orders. Garnet, rose plaster and marigold styling.">
+<meta name="claude:search" content="A concept website for a fictional Indian palace hotel with a fine-dining restaurant, garden café and rooftop bar. Visitors explore suites, interiors and a detailed photographic menu, and try table ordering: scanning a QR code or tapping an NFC card opens a phone page to order, pay the bill, call a steward and find social links, and a staff kitchen screen shows incoming orders. Opens with 3D palace doors and has a 3D table card and phone to turn. Garnet, rose and marigold styling.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A palace hotel with a fine-dining restaurant, a garden café and a rooftop bar.">
 <meta name="theme-color" content="#3a0b1c">
@@ -14,6 +14,9 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <clipPath id="arch" clipPathUnits="objectBoundingBox"><path d="M0,1V.34Q0,.22 .1,.215Q.105,.115 .25,.11Q.29,.035 .5,0Q.71,.035 .75,.11Q.895,.115 .9,.215Q1,.22 1,.34V1Z"/></clipPath>
 </svg>
+
+<div id="gate" aria-hidden="true"><div class="g-box"><i class="g-light"></i><i class="door left"></i><i class="door right"></i><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill-rule="evenodd" d="M-900,-900H1000V1000H-900ZM0,100V34Q0,22 10,21.5Q10.5,11.5 25,11Q29,3.5 50,0Q71,3.5 75,11Q89.500,11.5 90,21.5Q100,22 100,34V100Z"/><path class="g-rim" d="M0,100V34Q0,22 10,21.5Q10.5,11.5 25,11Q29,3.5 50,0Q71,3.5 75,11Q89.500,11.5 90,21.5Q100,22 100,34V100Z"/></svg></div></div>
+<script>try{if(/^(#top)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('zareen-gate')){sessionStorage.setItem('zareen-gate','1');document.documentElement.classList.add('gate-on')}}catch(e){}</script>
 
 <div id="site">
 <header class="nav" id="nav">
@@ -91,7 +94,7 @@
     <div class="row"><button class="btn" id="tapBtn">Tap phone to card</button><a class="btn line" id="openTable" href="#table-7">Open table page</a><a class="btn line" href="#kitchen">Kitchen screen</a></div>
     <p class="small">You can also scan the code on this card with your own phone.</p>
   </div>
-  <div class="stage" id="stage">
+  <div class="stage" id="stage"><p class="turn-hint">Drag to turn the table</p>
     <div class="tent"><p class="tent-name">Zareen Mahal</p><div class="qr" id="qr"></div><p class="tent-no">Table <b id="tentNo">7</b></p><p class="tent-how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a7 7 0 0 1 0 7M10 6a11 11 0 0 1 0 12M14 3.5a15 15 0 0 1 0 17"/></svg>Tap or scan to order</p></div>
     <div class="phone" aria-hidden="true"><div class="screen"><img src="img/dastaan.jpg" alt="" loading="lazy"><div class="pop"><b>Zareen Mahal</b><span>Welcome to table <i id="popNo">7</i></span><em>Order from this table</em><small>Instagram · Facebook · Website</small></div></div></div>
   </div>
@@ -186,6 +189,7 @@
 <script src="pay.js"></script>
 <script src="kitchen.js"></script>
 <script src="table.js"></script>
+<script src="depth.js"></script>
 <!-- Keeps typed form values when the hosted preview updates -->
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
