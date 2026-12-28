@@ -7,6 +7,7 @@
 
 /* Rebrand here: colours and fonts */
 :root{
+  color-scheme:light;
   --espresso:#17100c; --roast:#241a13; --cream:#f4ede3; --paper:#fbf7f1;
   --brass:#c9a26b; --brass-ink:#80592a; --ink:#2b211b; --muted:#6f6158;
   --serif:Cormorant,Georgia,serif; --sans:Jost,system-ui,sans-serif;
