@@ -88,8 +88,14 @@ function showDish(id, extra = '') {
   panels.innerHTML = HOSTS.map(([n, img, , , line, list], i) => `<article class="panel${i === 2 ? ' open' : ''}"><img src="img/${img}.jpg" alt="" loading="lazy"><h3><button aria-expanded="${i === 2}" aria-controls="host-${i}">${n}</button></h3><div id="host-${i}"><p>${line}</p><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn" href="#reserve" data-host="${i}">Plan this</a></div></article>`).join('');
   panels.addEventListener('click', e => {
     const a = e.target.closest('[data-host]'), p = e.target.closest('.panel');
-    if (a) { $('#b-what').value = HOSTS[a.dataset.host][2]; $('#b-guests').value = HOSTS[a.dataset.host][3]; } else if (p) $$('.panel').forEach(x => { x.classList.toggle('open', x === p); x.querySelector('button').setAttribute('aria-expanded', x === p); });
+    if (a) { $('#b-what').value = HOSTS[a.dataset.host][2]; $('#b-guests').value = HOSTS[a.dataset.host][3]; } else if (p) openPanel(p);
   });
+  const openPanel = p => $$('.panel').forEach(x => { x.classList.toggle('open', x === p); x.querySelector('button').setAttribute('aria-expanded', x === p); });
+
+  // Every part of the page shows itself, one thing at a time
+  { let k = -1; Auto.every($('#stay'), 4200, () => { rooms.children[k]?.classList.remove('hot'); k = (k + 1) % ROOMS.length; const c = rooms.children[k]; c.style.setProperty('--hue', ['#ffb340', '#2fbf8a', '#ff6fa3', '#4aa8ff'][k]); c.classList.add('hot'); rooms.scrollTo({ left: c.offsetLeft - rooms.offsetLeft, behavior: 'smooth' }); }); }
+  Auto.every($('#occasions'), 5200, () => { const all = $$('.panel'); openPanel(all[(all.findIndex(x => x.classList.contains('open')) + 1) % all.length]); });
+  Auto.glow($('#menu'), '.dish', 2400); Auto.glow($('#table'), '.ticks li', 2600); Auto.glow($('#moments'), 'figure', 2800); Auto.glow($('#safe'), '.s-two li', 2200);
 
   // Tap or scan demo
   const pick = $('#tableNo'), stage = $('#stage');

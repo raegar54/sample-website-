@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Zareen Mahal</title>
 <link rel="artifact-thumbnail" href="img/thumb.jpg">
-<meta name="claude:search" content="A concept website for a fictional Indian palace hotel. A 3D night palace opens its gates to a courtyard with services. A self-running 3D tour highlights three restaurants. Rooms, photographic veg and non-veg menu, stays for couples, families, weddings, parties and vacations, and guest safety and insurance. Table ordering by QR code or NFC card opens a phone page to order, pay, call a steward and find social links; a kitchen screen shows orders. Garnet, rose and marigold styling.">
+<meta name="claude:search" content="A concept website for a fictional Indian palace hotel. The camera walks by itself through a lit gate, past the palace and in through a golden door, then points out the services. Three restaurants, veg and non-veg menu, table ordering, occasions and safety.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A palace hotel with a fine-dining restaurant, a garden café and a rooftop bar.">
 <meta name="theme-color" content="#3a0b1c">
@@ -14,9 +14,6 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <clipPath id="arch" clipPathUnits="objectBoundingBox"><path d="M0,1V.34Q0,.22 .1,.215Q.105,.115 .25,.11Q.29,.035 .5,0Q.71,.035 .75,.11Q.895,.115 .9,.215Q1,.22 1,.34V1Z"/></clipPath>
 </svg>
-
-<div id="gate" aria-hidden="true"><div class="g-box"><i class="g-light"></i><i class="door left"></i><i class="door right"></i><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill-rule="evenodd" d="M-900,-900H1000V1000H-900ZM0,100V34Q0,22 10,21.5Q10.5,11.5 25,11Q29,3.5 50,0Q71,3.5 75,11Q89.500,11.5 90,21.5Q100,22 100,34V100Z"/><path class="g-rim" d="M0,100V34Q0,22 10,21.5Q10.5,11.5 25,11Q29,3.5 50,0Q71,3.5 75,11Q89.500,11.5 90,21.5Q100,22 100,34V100Z"/></svg></div></div>
-<script>try{if(/^(#top)?$/.test(location.hash)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('zareen-gate')){sessionStorage.setItem('zareen-gate','1');document.documentElement.classList.add('gate-on')}}catch(e){}</script>
 
 <div id="site">
 <header class="nav" id="nav">
@@ -29,33 +26,30 @@
 </header>
 
 <main>
-<section class="arrive" id="top"><div class="a-pin">
-  <div class="hero">
-    <div class="pic"><img src="img/hero.jpg" alt="The palace pavilion lit at dusk, reflected in its pool"></div>
-    <div class="palace" aria-hidden="true"></div>
-    <div class="hero-in">
-      <h1>Zareen Mahal</h1>
-      <p>A palace to stay in, three kitchens to linger in.</p>
-      <div class="row"><a class="btn" href="#court" id="enter">Enter the palace</a><a class="btn line" href="#reserve">Reserve your stay</a></div>
-    </div>
+<!-- The way in runs by itself: gate, palace, golden door, then a look round the courtyard -->
+<section class="arrive" id="top">
+  <div class="film" id="film"><img src="img/gate.jpg" alt="The palace gate at night, outlined in hundreds of small lamps"></div>
+  <span class="tag" id="aTag" aria-hidden="true"></span>
+  <div class="hero-in">
+    <h1>Zareen Mahal</h1>
+    <p>A palace to stay in, three kitchens to linger in.</p>
+    <div class="row"><a class="btn" href="#stay">See the rooms</a><a class="btn line" href="#reserve">Reserve your stay</a></div>
   </div>
   <div class="court" id="court">
-    <div class="pic"><img src="img/court.jpg" alt="The palace courtyard at night, its arches lit gold"></div>
-    <div class="c-text">
-      <h2>The gates are open. So is the kitchen.</h2>
-      <ul id="services">
-        <li><b>Rooms and suites</b>From a courtyard room to a whole floor</li>
-        <li><b>Three kitchens</b>Veg and non-veg, cooked apart</li>
-        <li><b>Weddings</b>Thirty guests or four hundred</li>
-        <li><b>Families</b>Joined rooms, early dinners, a children’s hour</li>
-        <li><b>Couples</b>Private tables by the water</li>
-        <li><b>Pool and spa</b>Open from six in the morning</li>
-        <li><b>Safe and insured</b>You, and everything you bring</li>
-        <li><b>Airport cars</b>Met at the gate, day or night</li>
-      </ul>
-    </div>
+    <h2>The gates are open. So is the kitchen.</h2>
+    <ul id="services">
+      <li style="--hue:#ffb340"><b>Rooms and suites</b>From a courtyard room to a whole floor of your own.</li>
+      <li style="--hue:#6fe0a8"><b>Three kitchens</b>Veg and non-veg, cooked apart, from seven in the morning.</li>
+      <li style="--hue:#ff86b0"><b>Weddings</b>Thirty guests or four hundred, under the same lamps.</li>
+      <li style="--hue:#7fd0ff"><b>Families</b>Joined rooms, early dinners and a children’s hour at five.</li>
+      <li style="--hue:#ff9a5c"><b>Couples</b>Candle tables in the courtyard, and private ones by the water.</li>
+      <li style="--hue:#5fe3d6"><b>Pool and spa</b>Warm through winter, open from six in the morning.</li>
+      <li style="--hue:#c9b0ff"><b>Safe and insured</b>Guards day and night, for you and everything you bring.</li>
+      <li style="--hue:#ffe06a"><b>Airport cars</b>Met at the gate, day or night, with cold towels.</li>
+    </ul>
+    <div class="w-bar" id="aBar" role="group" aria-label="Tour of the palace"></div>
   </div>
-</div></section>
+</section>
 
 <section class="intro">
   <div class="arch rise pic" data-depth=".09"><img src="img/balcony.jpg" alt="Carved sandstone arches leading to a sunlit balcony room" loading="lazy"></div>
@@ -223,12 +217,14 @@
 <script src="vendor/qrcode.js"></script>
 <script src="config.js"></script>
 <script src="menu.js"></script>
+<script src="auto.js"></script>
 <script src="site.js"></script>
 <script src="orders.js"></script>
 <script src="pay.js"></script>
 <script src="kitchen.js"></script>
 <script src="table.js"></script>
 <script src="photos.js"></script>
+<script src="walk.js"></script>
 <script src="depth.js"></script>
 <script src="smooth.js"></script>
 <!-- Keeps typed form values when the hosted preview updates -->

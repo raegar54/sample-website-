@@ -11,10 +11,11 @@ Plain HTML, CSS and JavaScript, no build step. Run `python3 -m http.server` and 
 | `pay.js` | The bill and ways to pay |
 | `kitchen.js` | Staff screen, at `#kitchen` |
 | `server.js` | Small server for real use: receives orders, protects the kitchen with a PIN |
-| `depth.js` | Palace doors, moving layers and turning photos |
+| `depth.js` | The walk in: gate, palace, golden door and courtyard services. Turning photos |
+| `walk.js` | Draws that walk through real photos, with depth, water and opening doors |
+| `auto.js` | Moves the sections on by themselves, with a pause button |
 | `scene.js` | The 3D table card and phone (three.js) |
 | `photos.js` | Real depth in every photo. Uses the maps in `img/depth/` |
-| `palace.js` | The 3D night palace and gate at the top of the page |
 | `hall.js` | The kitchen tour: moves by itself and lights up what each line describes |
 | `site.js` | Rooms, occasions, menu filters, booking form |
 | `smooth.js` | Softer mouse-wheel scrolling |
@@ -68,4 +69,4 @@ Photos: [Unsplash](https://unsplash.com/license) and [Pexels](https://www.pexels
 
 ## Changing a photo
 
-Each photo in `img/` has a depth map with the same name in `img/depth/` (white is near, black is far). If you replace a restaurant photo, also adjust the `NOTICE` positions at the top of `hall.js`, which say where the light falls. If you replace any photo, make a new depth map with any depth-estimation tool and save it under the same name. A photo without a map shows flat. The three restaurant photos must have one, or the hall falls back to normal photos.
+Each photo in `img/` has a depth map with the same name in `img/depth/` (white is near, black is far). If you replace a restaurant photo, also adjust the `NOTICE` positions at the top of `hall.js`, which say where the light falls. The same goes for `SPOT` in `depth.js` and the courtyard photo. If you replace any photo, make a new depth map with any depth-estimation tool and save it under the same name. A photo without a map shows flat. The three restaurant photos must have one, or the hall falls back to normal photos.

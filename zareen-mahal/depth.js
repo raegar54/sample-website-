@@ -1,43 +1,42 @@
-// Depth for the website: palace doors, layered hero, turning photos, and the 3D table. Not used on the table page.
+// Depth for the website: the walk in, turning photos, the kitchen tour and the 3D table. Not used on the table page.
 {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const gate = $('#gate'), root = document.documentElement;
-
-  // Doors open once per visit. Any touch, key or scroll skips them.
-  if (root.classList.contains('gate-on')) {
-    const end = () => { root.classList.remove('gate-on'); gate.remove(); for (const n of ['pointerdown', 'keydown', 'wheel', 'hashchange']) removeEventListener(n, end); };
-    for (const n of ['pointerdown', 'keydown', 'wheel', 'hashchange']) addEventListener(n, end, { passive: true });
-    setTimeout(end, 3300);
-  } else gate.remove();
-
   const soon = (el, margin, go) => { const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); go(); } }, { rootMargin: margin }); near.observe(el); };
 
-  // The way in: a 3D palace across the lake, then its courtyard. Without 3D, both are simply photos, one after the other.
-  const arrive = $('.arrive'), view = $('.palace'), pics = window.Photos?.ok && location.protocol !== 'file:'; let along = 0;
+  // The way in. It plays by itself: through the gate at night, up to the palace, in at the golden door, then round the courtyard.
+  const pics = window.Photos?.ok && location.protocol !== 'file:', arrive = $('.arrive');
   if (!calm && pics) {
-    arrive.classList.add('go');
-    const court = $('.court'), pic = $('.court>.pic'), text = $('.c-text'), items = $$('#services li'), cut = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), part = (p, a, b) => { const t = cut((p - a) / (b - a)); return t * t * (3 - 2 * t); };
-    let busy = false, before = 0, lit = -1;
-    const goal = () => cut(-arrive.getBoundingClientRect().top / (arrive.offsetHeight - innerHeight));
-    const show = p => { const o = part(p, .5, .6), t = part(p, .62, .7); court.style.opacity = o; court.style.visibility = o > .01 ? 'visible' : 'hidden'; pic.style.transform = `scale(${1.3 - .3 * part(p, .5, .72)})`; text.style.opacity = t; text.style.transform = `translateY(${(1 - t) * 50}px)`; if (!view.classList.contains('is3d')) $('.hero>.pic').style.scale = 1 + part(p, 0, .6) * .9;
-      const on = p < .68 ? -1 : Math.min(items.length - 1, Math.floor((p - .68) / .31 * items.length)); if (on !== lit) { lit = on; items.forEach((e, i) => { e.classList.toggle('on', i === on); e.classList.toggle('was', i < on); }); } };
-    const step = now => { const g = goal(), dt = Math.min(.05, (now - before) / 1000); before = now; along += (g - along) * (1 - Math.exp(-dt * 6)); if (Math.abs(g - along) < .0004) { along = g; busy = false; } show(along); if (busy) requestAnimationFrame(step); };
-    const wake = () => { if (!busy && document.body.dataset.view === 'site') { busy = true; before = performance.now(); requestAnimationFrame(step); } };
-    addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake); along = goal(); show(along);
-    $('#enter').onclick = e => { e.preventDefault(); const from = scrollY, to = arrive.offsetTop + (arrive.offsetHeight - innerHeight) * .72, t0 = performance.now(); let on = true; const stop = () => { on = false; }; for (const n of ['wheel', 'touchstart', 'keydown']) addEventListener(n, stop, { once: true, passive: true });
-      const go = now => { if (!on) return; const k = cut((now - t0) / 7500); scrollTo({ top: from + (to - from) * k * k * (3 - 2 * k), behavior: 'instant' }); if (k < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); };
-    soon(arrive, '0px', () => import('./palace.js').then(m => m.start(view, () => along)).catch(e => console.info('3D palace not available, showing the photo:', e.message))); // never on the table page
+    const items = $$('#services li'), names = items.map(e => [e.querySelector('b').textContent, e.style.getPropertyValue('--hue')]), HOLD = 3.6, tag = $('#aTag'), bar = Walk.controls($('#aBar'), names, HOLD); let begun = false;
+    // Where each service is in the photo of the courtyard: centre and size of the ring, as parts of the photo
+    const SPOT = [[.5, .205, .15, .07, 'Your windows, second floor'], [.5, .635, .07, .11, 'All three kitchens, this way'], [.5, .93, .13, .08, 'The mandap stands here'], [.75, .70, .08, .07, 'Grandparents’ favourite sofa'], [.27, .885, .08, .08, 'Table for two, by candlelight'], [.075, .72, .06, .15, 'Down this side to the pool'], [.5, .385, .14, .075, 'Someone is always awake up here'], [.94, .76, .05, .14, 'Your car waits outside']];
+    arrive.classList.add('live');
+    const begin = () => { if (begun || document.body.dataset.view !== 'site') return; begun = true; Walk.start({
+      box: $('#film'), hold: HOLD, tag, under: .9, top: a => a > 1 ? 76 : 70, aim: a => a > 1 ? [.12, .34] : [0, .3],
+      intro: [
+        { secs: 9.4, layers: [{ img: 'palace', at: [0, .62, -3], h: 2.24, relief: .06, grow: [.8, .5, .7], water: 1 }, { img: 'gate', mask: 'gate-mask', relief: .07, grow: [.5, .5, .6], water: 1 }],
+          path: a => { const d = a > 1 ? 1.12 : 1.42; return [[0, 0, -.06, d], [2.4, 0, -.07, d * .92], [5, 0, -.15, .34], [6.2, 0, -.02, -.35], [7.4, 0, .12, -1.0], [9.4, 0, -.2, -2.2]]; } },
+        { wall: { img: 'door', mask: 'door-mask', relief: .09 }, hole: [.2907, .6913, .4903, .9083], seam: .505, opens: [2.2, 5], secs: 7.4, fade: 1.2, light: [1, .66, .3], edge: [.32, .2, .04], lamps: [[.10, .74, .2, .22], [.885, .74, .2, .22]],
+          path: a => a > 1 ? [[0, 0, -.06, 1.0], [2.5, -.004, -.16, .66], [4.7, -.006, -.195, .36], [7.4, -.0059, -.1993, -.3]] : [[0, 0, -.02, 1.16], [2.5, -.004, -.13, .92], [4.7, -.006, -.19, .5], [7.4, -.0059, -.1993, -.3]] }
+      ],
+      shots: [{ img: 'court', relief: .1, stops: SPOT.map((p, i) => ({ at: p.slice(0, 2), r: p.slice(2, 4), hue: names[i][1], zoom: 1.5 })) }],
+      tick: t => arrive.classList.toggle('moving', t > 2.4),
+      on: s => {
+        if (s.mode === 'lost') return arrive.classList.remove('live', 'moving', 'in');
+        arrive.classList.toggle('in', s.mode !== 'intro'); if (s.mode !== 'intro') arrive.classList.add('moving'); arrive.classList.toggle('all', s.mode === 'end'); bar.show(s);
+        items.forEach((e, i) => e.classList.toggle('on', i === s.step)); if (s.step >= 0) { tag.textContent = SPOT[s.step][4]; tag.style.setProperty('--hue', names[s.step][1]); }
+      }
+    }).then(w => { window.film = w; bar.bind(w); }).catch(e => { arrive.classList.remove('live', 'moving', 'in'); console.info('The walk-in is not available, showing photos:', e.message); }); };
+    begin(); addEventListener('hashchange', () => setTimeout(begin)); // never on the table page
   }
 
   if (!calm) {
-    const hero = $('.hero'), title = $('.hero-in'), rooms = $('#rooms');
+    const rooms = $('#rooms');
     const deep = $$('.venue>.pic, .trio .pic, .intro .arch, .feature'); deep.forEach(e => e.classList.add('deep'));
-    let mx = 0, my = 0, queued = false;
+    let queued = false;
     const paint = () => {
       queued = false;
       if (document.body.dataset.view !== 'site') return;
-      const vh = innerHeight, y = scrollY;
-      const dim = Math.max(0, 1 - y / vh * 1.1); title.style.translate = `${mx * 14}px ${my * 8 - Math.min(y, vh) * .12}px`; title.style.opacity = dim; title.style.visibility = dim ? 'visible' : 'hidden';
+      const vh = innerHeight;
       const boxes = deep.map(e => e.getBoundingClientRect()); // read everything first, then write
       const line = rooms.getBoundingClientRect(), cards = [...rooms.children], at = cards.map(c => (c.offsetLeft - rooms.offsetLeft - rooms.scrollLeft) / c.offsetWidth);
       deep.forEach((e, i) => { const b = boxes[i]; if (b.bottom > -100 && b.top < vh + 100) e.style.setProperty('--s', Math.max(-1, Math.min(1, (b.top + b.height / 2 - vh / 2) / vh)).toFixed(3)); });
@@ -46,7 +45,6 @@
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); addEventListener('hashchange', ask); rooms.addEventListener('scroll', ask, { passive: true }); ask();
     if (mouse) {
-      hero.addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; ask(); });
       // Photos lean towards the pointer
       [...deep, ...$$('.room .ph')].forEach(e => {
         e.classList.add('lean');

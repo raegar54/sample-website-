@@ -18,7 +18,7 @@ void main(){
   }
   c = texture(photo, q);
 }`;
-  const all = new Map(); let where = null, mx = 0, my = 0, running = false;
+  const all = new Map(); let where = null, mx = 0, my = 0, running = false, ease = 0, n = 0, sum = 0, before = 0; // ease: 0 full quality, 1 fewer pixels, 2 also stops the idle sway
 
   const texture = src => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -45,7 +45,7 @@ void main(){
   function release(o) { if (o.photo) { gl.deleteTexture(o.photo); gl.deleteTexture(o.depth); o.photo = o.depth = null; } if (o.state === 'ready') o.state = ''; }
 
   function draw(o, W, H, x, y, z) {
-    const s = Math.min(W > 700 ? 1.5 : 2, devicePixelRatio), w = Math.round(W * s), h = Math.round(H * s);
+    const s = Math.min(W > 700 ? 1.5 : 2, devicePixelRatio) * (ease ? .7 : 1), w = Math.round(W * s), h = Math.round(H * s);
     if (o.canvas.width !== w || o.canvas.height !== h) { o.canvas.width = w; o.canvas.height = h; }
     if (board.width < w) board.width = w; if (board.height < h) board.height = h;
     // Same crop as object-fit: cover, slightly tighter so the edges never show
@@ -60,12 +60,13 @@ void main(){
 
   function frame(now) {
     if (!running) return;
+    const gap = now - before; before = now; if (ease < 2 && gap < 400) { sum += gap; if (++n === 50) { if (sum / n > 26) ease++; n = sum = 0; } } // slow device: do less, stay smooth
     const vh = innerHeight, t = now / 1000, list = [...all.values()].filter(o => o.seen && o.state === 'ready');
     const boxes = list.map(o => [o.pic.getBoundingClientRect(), o.pic.offsetWidth, o.pic.offsetHeight]); // read first, then draw
     list.forEach((o, i) => {
       const [b, W, H] = boxes[i]; if (!W || !H || b.bottom < 0 || b.top > vh || b.right < 0 || b.left > innerWidth) return;
       const big = W > 240, s = Math.max(-1, Math.min(1, (b.top + b.height / 2 - vh / 2) / vh)), a = o.power;
-      let x = mx * a + (big ? Math.sin(t * .55 + o.id) * a * .55 : Math.sin(s * 5) * a), y = my * a * .6 + s * a * 1.3, z = big ? -s * a * 1.6 : 0;
+      let x = mx * a + (big ? (ease < 2 ? Math.sin(t * .55 + o.id) * a * .55 : 0) : Math.sin(s * 5) * a), y = my * a * .6 + s * a * 1.3, z = big ? -s * a * 1.6 : 0;
       if (o.look) { x += o.look[0]; y += o.look[1]; if (!o.held) { o.look[0] *= .97; o.look[1] *= .97; } }
       const e = o.eye; e[0] += (x - e[0]) * .12; e[1] += (y - e[1]) * .12; e[2] += (z - e[2]) * .12;
       if (o.last && Math.abs(e[0] - o.last[0]) + Math.abs(e[1] - o.last[1]) + Math.abs(e[2] - o.last[2]) < .0003 && o.last[3] === W && o.last[4] === H) return;

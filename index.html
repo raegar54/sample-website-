@@ -11,57 +11,45 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d2b26'/%3E%3Cpath d='M32 10c3 10 14 15 14 27a14 14 0 0 1-28 0c0-6 3-9 6-13 1 4 3 5 4 6 1-7 0-13 4-20z' fill='%23ff6b2c'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/img/out.jpg" as="image">
 <link rel="stylesheet" href="styles.css">
-<script>document.documentElement.classList.add('js');try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.getItem('ember-gate')){document.documentElement.classList.add('gate-on');sessionStorage.setItem('ember-gate','1')}}catch(e){}</script>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-view="site">
 <a class="skip" href="#main">Skip to content</a>
-
-<div id="gate" aria-hidden="true">
-  <i class="g-glow"></i>
-  <div class="leaf l"><i class="glass"></i><i class="panel"></i><i class="pull"></i></div>
-  <div class="leaf r"><i class="glass"></i><i class="panel"></i><i class="pull"></i></div>
-  <div class="sign"><b><span>Closed</span><span>Come in</span></b></div>
-</div>
 
 <div id="site">
 <header class="nav" id="nav">
   <a class="logo" href="#top">Ember &amp; Oak</a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
   <nav id="links" aria-label="Primary">
-    <a href="#dates">Dates</a><a href="#menu">Menu</a><a href="#occasions">Occasions</a><a href="#house">The house</a><a href="#visit">Visit</a>
+    <a href="#couples">For two</a><a href="#dates">Dates</a><a href="#menu">Menu</a><a href="#occasions">Occasions</a><a href="#house">The house</a><a href="#visit">Visit</a>
     <a class="btn" href="#reserve">Book a table</a>
   </nav>
 </header>
 
 <main id="main">
 
-<!-- The café from the street, then its doors, then the room -->
+<!-- The way in runs by itself: street, porch, doors, then a look round the room -->
 <section class="arrive" id="top">
-  <div class="a-pin">
-    <div class="street"><div class="pic" data-depth=".05"><img src="assets/img/out.jpg" alt="The café on a corner at dusk, its windows glowing over the pavement tables"></div></div>
-    <canvas class="embers" aria-hidden="true"></canvas>
-    <div class="hello">
-      <h1>Ember &amp; Oak</h1>
-      <p>The lights are on. There is a table by the window with nobody at it yet.</p>
-      <div class="row"><a class="btn" href="#inside">Come inside</a><a class="btn line" href="#reserve">Book a table</a></div>
-    </div>
-    <div class="inside" id="inside">
-      <div class="pic" data-depth=".05"><img src="assets/img/reserve.jpg" alt="Inside the café: long oak tables, dark green walls and a lit counter" loading="lazy"></div>
-      <div class="in-text">
-        <h2>You are in. Nobody will hurry you.</h2>
-        <ul id="services">
-          <li><b>Slow coffee</b>Roasted here twice a week</li>
-          <li><b>Veg and non-veg kitchens</b>Separate counters, pans and fryers</li>
-          <li><b>Tables for two</b>Candles, corners and low light</li>
-          <li><b>A room with a door</b>Birthdays and meetings, up to 24</li>
-          <li><b>Smoking terrace</b>Outside, behind its own door</li>
-          <li><b>Family side</b>High chairs, crayons, early plates</li>
-          <li><b>Wi-Fi and plugs</b>Fast, free, at every second table</li>
-          <li><b>Easy parking</b>Valet after six</li>
-        </ul>
-      </div>
-    </div>
-    <div class="doors" aria-hidden="true"><div class="leaf l"><i class="glass"></i><i class="panel"></i><i class="pull"></i></div><div class="leaf r"><i class="glass"></i><i class="panel"></i><i class="pull"></i></div></div>
+  <div class="film" id="film"><img src="assets/img/out.jpg" alt="The café on a corner at dusk, its windows glowing over the pavement tables"></div>
+  <span class="tag" id="aTag" aria-hidden="true"></span>
+  <div class="hello">
+    <h1>Ember &amp; Oak</h1>
+    <p>The lights are on. There is a table by the window with nobody at it yet.</p>
+    <div class="row"><a class="btn" href="#couples">Look around</a><a class="btn line" href="#reserve">Book a table</a></div>
+  </div>
+  <div class="inside" id="inside">
+    <h2>You are in. Nobody will hurry you.</h2>
+    <ul id="services">
+      <li style="--hue:#ffc04a"><b>Slow coffee</b>Roasted here twice a week, poured by people who remember your order.</li>
+      <li style="--hue:#6be3a4"><b>Veg and non-veg kitchens</b>Separate counters, pans, oil and cooks. Nothing crosses over.</li>
+      <li style="--hue:#ff7fa8"><b>Tables for two</b>Set apart from the rest, with low light and room to talk.</li>
+      <li style="--hue:#ff8a4c"><b>The long oak table</b>Birthdays, parties and team meetings, up to 24 people.</li>
+      <li style="--hue:#7ccbff"><b>Smoking terrace</b>Outside, behind its own door. No smoke comes in.</li>
+      <li style="--hue:#ffe066"><b>Family side</b>High chairs, crayons, and children’s plates that arrive first.</li>
+      <li style="--hue:#c3a6ff"><b>Wi-Fi and plugs</b>Fast and free, at every second seat.</li>
+      <li style="--hue:#58e0d0"><b>Cakes, baked at six</b>Three new ones a day. They rarely see the evening.</li>
+    </ul>
+    <div class="w-bar" id="aBar" role="group" aria-label="Tour of the café"></div>
   </div>
 </section>
 
@@ -69,7 +57,27 @@
 <section class="excuses" id="excuses">
   <div class="ex-head rise"><h2>“Some other day,” you say.</h2><p>We have heard them all. Tap yours.</p>
     <div class="ex-list" id="exList" role="group" aria-label="Reasons not to go out"></div></div>
-  <div class="ex-answer rise" id="exAnswer" aria-live="polite"></div>
+  <div class="ex-answer rise" id="exAnswer"></div>
+</section>
+
+<!-- Places and little things for couples -->
+<section class="couples" id="couples">
+  <div class="c-stage" id="cStage"><img src="assets/img/c-window.jpg" alt="A couple laughing across a small table by the window" loading="lazy"></div>
+  <span class="tag" id="cTag" aria-hidden="true"></span>
+  <div class="c-over">
+    <h2>Made for two</h2>
+    <div class="c-card" id="cCard"></div>
+    <div class="w-bar" id="cBar" role="group" aria-label="Places for couples"></div>
+  </div>
+</section>
+<section class="little" id="little">
+  <div class="rise"><h2>Little things we do for couples</h2><p>Ask for any of them when you book. We will never mention it out loud.</p></div>
+  <div class="things">
+    <figure class="rise"><img src="assets/img/t-letter.jpg" alt="A small card with a red heart beside a candle" loading="lazy"><figcaption><h3>A note under the plate</h3>Send us the words. We write them by hand.</figcaption></figure>
+    <figure class="rise"><img src="assets/img/t-foam.jpg" alt="A face being drawn into the foam of a coffee" loading="lazy"><figcaption><h3>Drawn in the foam</h3>Two initials, one heart, or a very round bear.</figcaption></figure>
+    <figure class="rise"><img src="assets/img/t-song.jpg" alt="Two hands held across a table between two cold coffees" loading="lazy"><figcaption><h3>Your song, once</h3>Give us the sign and it plays, low, for one table.</figcaption></figure>
+    <figure class="rise"><img src="assets/img/t-polaroid.jpg" alt="A couple laughing, seen through the café window" loading="lazy"><figcaption><h3>A photo by the door</h3>We pin it up. Come back in a year and find it.</figcaption></figure>
+  </div>
 </section>
 
 <!-- Dates by the hour -->
@@ -79,7 +87,7 @@
     <h2>What time shall we say?</h2>
     <div class="d-tabs" id="dTabs" role="tablist" aria-label="Kind of date"></div>
     <div class="d-body">
-      <div id="dText" role="tabpanel" tabindex="0"></div>
+      <div id="dText"></div>
       <svg class="clock" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94"/><g id="ticks"></g><path id="hHand" d="M100 106V54"/><path id="mHand" d="M100 112V28"/><circle class="hub" cx="100" cy="100" r="6"/></svg>
     </div>
   </div>
@@ -104,14 +112,14 @@
   <div class="stack" id="stack"></div>
 </section>
 
-<!-- 3D model of the house -->
+<!-- A walk through the house, corner by corner -->
 <section class="house" id="house">
   <div class="h-text">
     <h2>Everyone gets their own corner</h2>
     <p>Couples, families, meetings and smokers all have a place, and none of them is in the way of the others.</p>
     <ol id="zones"></ol>
   </div>
-  <div class="h-stage" id="stage"><div class="pic"><img src="assets/img/green-seat.jpg" alt="A corner of the café with emerald tiles and woven chairs" loading="lazy"></div><div class="h-bar"><button id="hPlay" type="button">Pause</button><span>Drag to turn the house</span></div></div>
+  <div class="h-stage"><div class="h-box" id="hStage"><img src="assets/img/g-window.jpg" alt="A corner of the café" loading="lazy"></div><span class="tag" id="hTag" aria-hidden="true"></span><p class="h-say" id="hSay" aria-live="off"></p><div class="w-bar" id="hBar"><button type="button" class="w-play">Pause</button></div></div>
 </section>
 
 <!-- The lamp -->
@@ -152,7 +160,7 @@
   <div class="visit rise" id="visit">
     <h2>Find the orange light</h2>
     <address>12 Linden Lane, Old Town<br>Your City 000000<br><a href="tel:+910000000000">+91 00000 00000</a><br><a href="mailto:hello@emberandoak.example">hello@emberandoak.example</a></address>
-    <table><tr><th scope="row">Every day</th><td>8 am to midnight</td></tr><tr><th scope="row">Kitchens</th><td>until 11.30 pm</td></tr><tr><th scope="row">Smoking terrace</th><td>11 am to midnight</td></tr></table>
+    <table><tr><th scope="row">Every day</th><td>8 am to midnight</td></tr><tr><th scope="row">Kitchens</th><td>until 11.30 pm</td></tr><tr><th scope="row">Parking</th><td>valet after 6 pm</td></tr><tr><th scope="row">Smoking terrace</th><td>11 am to midnight</td></tr></table>
   </div>
 </section>
 
@@ -177,9 +185,12 @@
 <dialog class="lightbox" id="lightbox" aria-label="Photo viewer"><button class="x" data-close aria-label="Close">×</button><img alt=""></dialog>
 
 <script src="menu.js"></script>
+<script src="auto.js"></script>
 <script src="script.js"></script>
 <script src="photos.js"></script>
+<script src="walk.js"></script>
 <script src="arrive.js"></script>
+<script src="tours.js"></script>
 <script src="smooth.js"></script>
 <!-- Keeps typed form values when the hosted preview updates -->
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

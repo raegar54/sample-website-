@@ -31,14 +31,13 @@ const goBook = (what, time, guests, where) => { $('#f-what').value = what; if (t
   ];
   const list = $('#exList'), box = $('#exAnswer');
   list.innerHTML = EX.map((e, i) => `<button type="button" data-i="${i}">${e[0]}</button>`).join('');
-  const show = (i, scroll) => {
-    const [, h, t, img, wait] = EX[i];
-    $$('button', list).forEach((b, n) => b.setAttribute('aria-pressed', n === i));
-    box.innerHTML = `<div class="ex-card"><div class="pic" data-depth=".06"><img src="assets/img/${img}.jpg" alt=""></div><div class="ex-text"><h3>${h}</h3><p>${t}</p><p class="ex-wait">${wait}</p><a class="btn" href="#reserve">All right, I’m coming</a></div></div>`;
-    window.Photos?.scan(box); if (scroll && innerWidth < 900) box.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+  box.innerHTML = EX.map(([, h, t, img, wait]) => `<div class="ex-card"><div class="pic" data-depth=".06"><img src="assets/img/${img}.jpg" alt=""></div><div class="ex-text"><h3>${h}</h3><p>${t}</p><p class="ex-wait">${wait}</p><a class="btn" href="#reserve">All right, I’m coming</a></div></div>`).join('');
+  let at = 1; const show = (i, scroll) => {
+    at = i; $$('button', list).forEach((b, n) => b.setAttribute('aria-pressed', n === i)); [...box.children].forEach((c, n) => { c.classList.toggle('on', n === i); c.inert = n !== i; });
+    if (scroll && innerWidth < 900) box.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
   };
   list.onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i, true); };
-  show(1);
+  show(1); Auto.every($('#excuses'), 5200, () => show((at + 1) % EX.length));
 }
 
 // ---------- Dates ----------
@@ -52,20 +51,21 @@ const goBook = (what, time, guests, where) => { $('#f-what').value = what; if (t
   ];
   const tabs = $('#dTabs'), photos = $('#dPhotos'), text = $('#dText'), sec = $('#dates'); let now = -1;
   $('#ticks').innerHTML = Array.from({ length: 12 }, (_, i) => `<path d="M100 ${i % 3 ? 14 : 12}V${i % 3 ? 20 : 26}" transform="rotate(${i * 30} 100 100)"/>`).join('');
-  tabs.innerHTML = D.map((d, i) => `<button type="button" role="tab" id="d-${i}" aria-controls="dText">${d[0]}</button>`).join('');
+  tabs.innerHTML = D.map((d, i) => `<button type="button" role="tab" id="d-${i}" aria-controls="dp-${i}">${d[0]}</button>`).join('');
   photos.innerHTML = D.map(d => `<div class="pic" data-depth=".055"><img src="assets/img/${d[1]}.jpg" alt="" loading="lazy" style="object-position:${d[7]}"></div>`).join('');
+  text.innerHTML = D.map(([name, , , h, t, list], i) => `<div role="tabpanel" id="dp-${i}" aria-labelledby="d-${i}"><h3>${h}</h3><p>${t}</p><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn" href="#reserve">Book a ${name.toLowerCase()}</a></div>`).join('');
+  $$('a', text).forEach((a, i) => { a.onclick = () => goBook(D[i][0], D[i][2], 2, D[i][6]); });
   const show = i => {
-    if (i === now) return; now = i; const [name, , time, h, t, list, where] = D[i], [hh, mm] = time.split(':').map(Number);
+    if (i === now) return; now = i; const [hh, mm] = D[i][2].split(':').map(Number);
     sec.dataset.mood = i; [...tabs.children].forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; }); [...photos.children].forEach((p, n) => p.classList.toggle('on', n === i));
-    text.setAttribute('aria-labelledby', 'd-' + i);
-    text.innerHTML = `<h3>${h}</h3><p>${t}</p><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn" href="#reserve">Book a ${name.toLowerCase()}</a>`;
-    $('a', text).onclick = () => goBook(name, time, 2, where);
+    [...text.children].forEach((e, n) => { e.classList.toggle('on', n === i); e.inert = n !== i; });
     $('#hHand').style.transform = `rotate(${(hh + mm / 60) * 30}deg)`; $('#mHand').style.transform = `rotate(${hh * 360 + mm * 6}deg)`;
   };
   tabs.onclick = e => { const b = e.target.closest('button'); if (b) show([...tabs.children].indexOf(b)); };
   tabs.onkeydown = e => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) { e.preventDefault(); show((now + s + D.length) % D.length); tabs.children[now].focus(); } };
   // Opens on the date that fits the hour right now
   const h = new Date().getHours(); show(h < 5 ? 4 : h < 11 ? 0 : h < 16 ? 1 : h < 19 ? 2 : h < 21 ? 3 : 4);
+  Auto.every(sec, 6500, () => show((now + 1) % D.length));
 }
 
 // ---------- Menu ----------
@@ -97,6 +97,7 @@ const goBook = (what, time, guests, where) => { $('#f-what').value = what; if (t
   });
   for (const n of ['pointerover', 'focusin']) list.addEventListener(n, e => { const b = e.target.closest('[data-dish]'); if (b) lay(MENU.find(d => d.id === b.dataset.dish)); });
   draw();
+  Auto.glow(card, '.dish', 2600, b => lay(MENU.find(d => d.id === b.dataset.dish)));
 }
 
 // ---------- Occasions ----------
@@ -110,23 +111,7 @@ const goBook = (what, time, guests, where) => { $('#f-what').value = what; if (t
   ];
   $('#stack').innerHTML = O.map(([what, img, h, t, l], i) => `<article style="--n:${i}"><div class="pic"><img src="assets/img/${img}.jpg" alt="" loading="lazy"></div><div><h3>${h}</h3><p>${t}</p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul><a class="btn" href="#reserve" data-o="${i}">Plan it with us</a></div></article>`).join('');
   $('#stack').addEventListener('click', e => { const a = e.target.closest('[data-o]'); if (a) { const o = O[a.dataset.o]; goBook(o[0], o[7], o[5], o[6]); } });
-}
-
-// ---------- The house ----------
-window.ZONES = [
-  ['Window tables', 'For two. Morning sun, evening lamps, and the whole street to talk about.'],
-  ['Quiet corner', 'No calls, no speakers overhead. For work, books and serious whispering.'],
-  ['Family side', 'Round tables, soft chairs and room for a pram.'],
-  ['Two kitchens', 'Veg on the left, non-veg on the right. They share nothing but the roof.'],
-  ['The Oak Room', 'A door that shuts, a screen and one long table for up to 24.'],
-  ['Smoking terrace', 'Outdoors, behind a glass wall and its own door, so no smoke comes inside. Adults only.']
-];
-{
-  $('#zones').innerHTML = ZONES.map(([n, t], i) => `<li><button type="button" data-z="${i}" aria-pressed="false"><b>${n}</b><span>${t}</span></button></li>`).join('');
-  const near = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; near.disconnect();
-    if (window.WebGL2RenderingContext && location.protocol !== 'file:' && !navigator.connection?.saveData) import('./house.js').then(m => m.start($('#stage'))).then(h => { window.house = h; }).catch(e => console.info('3D house not available, showing a photo:', e.message));
-  }, { rootMargin: '700px' }); near.observe($('#stage'));
-  $('#zones').onclick = e => { const b = e.target.closest('[data-z]'); if (!b) return; if (window.house) house.go(+b.dataset.z, true); else $$('[data-z]').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  Auto.glow($('#occasions'), '#stack li', 1800);
 }
 
 // ---------- Lamp ----------
@@ -163,4 +148,6 @@ $('#lBtn').onclick = () => { const on = $('#lBtn').getAttribute('aria-pressed') 
   $('#board').innerHTML = B.map((b, k) => { const tilt = [-3, 2.5, 1.5, -2, 3, -1.5, 2, -3, -1, 2.8, -2.4, 1.2][k]; return b[0] === 'p' ? `<figure class="polaroid rise" style="--t:${tilt}deg"><img src="assets/img/${b[1]}.jpg" alt="" loading="lazy"><figcaption>${b[2]}</figcaption></figure>` : `<p class="slip rise s${k % 4}" style="--t:${tilt}deg"><i aria-hidden="true">${N[b[1]][0]}</i>${N[b[1]][1]}</p>`; }).join('');
   $('.bulbs').innerHTML = Array.from({ length: 16 }, (_, k) => `<i style="--k:${k}"></i>`).join('');
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: .1 }); $$('#board .rise').forEach(e => seen.observe(e));
+  Auto.every(pick, 6500, () => $('#nNext').click()); Auto.glow($('#board'), '.polaroid,.slip', 2200);
 }
+Auto.glow($('#wall'), '.frame', 2300); Auto.glow($('#little'), 'figure', 2600);

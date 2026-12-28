@@ -5,6 +5,8 @@ import { GOLD, clamp, ease, image, archShape, face, runner } from './forms.js';
 
 // What each line of text points at, in its photo: centre and size, as fractions from the bottom left
 const NOTICE = [[[.56, .69, .15, .12], [.61, .33, .12, .17], [.37, .43, .11, .12]], [[.46, .88, .2, .1], [.51, .2, .13, .15], [.33, .23, .11, .17]], [[.5, .72, .17, .14], [.52, .28, .16, .18], [.25, .55, .1, .09]]];
+// The three things at each door light up in three different colours
+const HUES = ['#ffc04a', '#ff7fa8', '#58e0d0'];
 const STEP = 15, W = 4.3, H = 5.3;
 // Air, lamp light, shade and wall colour, from door to door: hall, Dastaan, Gulmohar, Saanjh
 const MOODS = [['#3d0a22', '#ffd09a', '#c9507c', '#8a1a48'], ['#48101a', '#ffb070', '#c8604a', '#96202c'], ['#173022', '#ffe9bd', '#8fc48a', '#1f6244'], ['#171244', '#ffc4b0', '#8a7ce8', '#33299a']].map(m => m.map(c => new T.Color(c)));
@@ -74,14 +76,14 @@ export async function start(section) {
     const side = i % 2 ? 1 : -1, g = new T.Group(), [photo, depth] = views[i]; depth.colorSpace = T.NoColorSpace;
     g.position.z = -STEP * i - 7.5; world.add(g);
     const a = photo.image.width / photo.image.height, box = W / H, crop = a > box ? [.9 * box / a, .9] : [.9, .9 * a / box];
-    const mat = new T.ShaderMaterial({ uniforms: { photo: { value: photo }, depth: { value: depth }, crop: { value: new T.Vector2(...crop) }, mid: { value: [.5, .45, .42][i] }, eye: { value: new T.Vector3() }, spot: { value: new T.Vector4(.5, .5, .2, .2) }, lit: { value: 0 }, t: { value: 0 } },
+    const mat = new T.ShaderMaterial({ uniforms: { photo: { value: photo }, depth: { value: depth }, crop: { value: new T.Vector2(...crop) }, mid: { value: [.5, .45, .42][i] }, eye: { value: new T.Vector3() }, spot: { value: new T.Vector4(.5, .5, .2, .2) }, hue: { value: new T.Color(HUES[0]) }, lit: { value: 0 }, t: { value: 0 } },
       vertexShader: 'varying vec2 p; varying vec3 at; void main(){ p = uv; at = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `varying vec2 p; varying vec3 at; uniform sampler2D photo, depth; uniform vec2 crop; uniform float mid; uniform vec3 eye; uniform vec4 spot; uniform float lit, t;
+      fragmentShader: `varying vec2 p; varying vec3 at; uniform sampler2D photo, depth; uniform vec2 crop; uniform float mid; uniform vec3 eye; uniform vec4 spot; uniform float lit, t; uniform vec3 hue;
         void main(){ vec3 d = eye - at; vec2 dir = d.xy / max(d.z, .5) * vec2(.1, .07), uv = vec2(mid, .5) + (p - .5) * crop, q = uv; float was = 0.;
           for (int i = 0; i <= 28; i++) { float h = 1. - float(i) / 28.; q = uv - dir * (h - .75); float gap = texture2D(depth, q).r - h; if (gap >= 0.) { q -= dir / 28. * (gap / max(gap - was, .0001)); break; } was = gap; }
           gl_FragColor = texture2D(photo, clamp(q, .002, .998)) * smoothstep(0., .035, min(p.x, 1. - p.x)) ;
-          float e = length((q - spot.xy) / spot.zw), edge = abs(e - 1.); // light on the thing being talked about, with a gold line round it
-          gl_FragColor.rgb *= mix(1., mix(1.2, .3, smoothstep(.92, 1.25, e)), lit); gl_FragColor.rgb += lit * vec3(1., .55, .12) * (smoothstep(.045, .015, edge) * 1.3 + smoothstep(.3, 0., edge) * (.28 + .12 * sin(t * 4.)));
+          float e = length((q - spot.xy) / spot.zw), edge = abs(e - 1.); // light on the thing being talked about, with a coloured ring round it
+          gl_FragColor.rgb *= mix(1., mix(1.2, .3, smoothstep(.92, 1.25, e)), lit); gl_FragColor.rgb += lit * hue * smoothstep(.4, 0., edge) * (.4 + .2 * sin(t * 4.)); gl_FragColor.rgb = mix(gl_FragColor.rgb, hue * 1.15, lit * smoothstep(.085, .05, edge));
           gl_FragColor.a = 1.;
           #include <colorspace_fragment>
         }` });
@@ -136,24 +138,26 @@ export async function start(section) {
   }
   let path = null, loop = null, last = 0, clock = 0, at = 0, mx = 0, my = 0, lx = 0, ly = 0;
   // The tour: walk to a door, bring its card, light up three things, walk on. t is the time spent in the present step.
-  const WALK = 3.4, READ = 3.1, bar = section.querySelector('.tour'), playBtn = bar.querySelector('button'), stopsEl = bar.querySelector('span');
-  let to = 0, from = 0, t = 0, phase = 'title', line = -1, playing = true, held = false;
+  const WALK = 2.9, READ = 3.2, bar = section.querySelector('.tour'), playBtn = bar.querySelector('button'), stopsEl = bar.querySelector('span');
+  let to = 0, from = 0, t = 0, phase = 'title', line = -1, playing = true, rest = 0;
   stopsEl.innerHTML = cards.map((c, i) => `<button type="button" data-stop="${i + 1}" aria-pressed="false">${c.querySelector('h3').textContent}</button>`).join('');
   const face2 = () => { title.classList.toggle('on', to === 0 && phase !== 'walk'); cards.forEach((c, i) => c.classList.toggle('on', to === i + 1 && phase !== 'walk')); lines.forEach((l, i) => l.forEach((e, k) => e.classList.toggle('lit', to === i + 1 && k === line))); stopsEl.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', to === i + 1)); playBtn.textContent = phase === 'end' ? 'Watch again' : playing ? 'Pause' : 'Play'; };
   const walk = n => { from = at; to = n; t = 0; line = -1; phase = 'walk'; face2(); };
   const look3 = k => { line = k; t = 0; phase = 'read'; face2(); };
   playBtn.onclick = () => { if (phase === 'end') { playing = true; walk(1); } else { playing = !playing; face2(); } };
   stopsEl.onclick = e => { const b = e.target.closest('button'); if (b) walk(+b.dataset.stop); };
-  cards.forEach((c, i) => { const box = c.lastElementChild; box.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') held = true; }); box.addEventListener('pointerleave', () => { held = false; }); box.addEventListener('focusin', () => { held = true; }); box.addEventListener('focusout', () => { held = false; }); lines[i].forEach((l, k) => l.addEventListener('click', () => { playing = false; look3(k); })); });
+  // Someone moving through a card by keyboard gets eight quiet seconds. A resting mouse never holds the tour up.
+  cards.forEach((c, i) => { lines[i].forEach((l, k) => l.style.setProperty('--hue', HUES[k])); c.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) rest = 8; }); lines[i].forEach((l, k) => l.addEventListener('click', () => { playing = false; look3(k); })); });
   const tour = dt => {
+    rest = Math.max(0, rest - dt);
     if (phase === 'walk') { t += dt; const k = clamp(t / (WALK * Math.max(1, Math.abs(to - from) * .8)), 0, 1); at = from + (to - from) * k; if (k >= 1) { at = to; if (to) look3(0); else { phase = 'title'; t = 0; face2(); } } return; }
-    if (!playing || held || phase === 'end') return; t += dt;
+    if (!playing || rest || phase === 'end') return; t += dt;
     if (phase === 'title' && t > 2.6) walk(1); else if (phase === 'read' && t > READ) { if (line < 2) look3(line + 1); else if (to < 3) walk(to + 1); else { phase = 'end'; face2(); } }
   };
   const A = new T.Color(), look = new T.Euler(), extra = new T.Quaternion();
   function draw(now) {
-    const dt = clamp((now - last) / 1000, 0, .05); last = now; clock += dt;
-    if (loop?.on) tour(dt);
+    const gap = Math.max(0, now - last) / 1000, dt = Math.min(gap, .05); last = now; clock += dt;
+    if (loop?.on) tour(Math.min(gap, .3)); // real time, so the tour keeps its pace on slow devices too
     const i = Math.min(2, Math.floor(at)), f = ease(clamp((at - i - .12) / .76, 0, 1)), u = (i + f) * 2, k = Math.min(5, Math.floor(u)), r = ease(u - k);
     path.getPoint(u / 6, cam.position); cam.quaternion.slerpQuaternions(poses[k].q, poses[k + 1].q, r);
     lx += (mx - lx) * .05; ly += (my - ly) * .05;
@@ -165,16 +169,18 @@ export async function start(section) {
     const a = MOODS[i], b = MOODS[i + 1]; A.copy(a[0]).lerp(b[0], f); scene.fog.color.copy(A); scene.background.copy(A); fill.color.copy(a[2]).lerp(b[2], f); wall.color.copy(a[3]).lerp(b[3], f); ribMat.color.copy(wall.color); starMat.opacity = clamp(i + f - 2, 0, 1);
     warm.forEach((l, n) => { l.color.copy(a[1]).lerp(b[1], f); l.position.set([-3, 3, 0][n], [4.6, 4.2, 5][n], cam.position.z - [1, 5, 12][n]); });
     doors.forEach(o => o.eye.copy(o.pane.worldToLocal(A2.copy(cam.position))));
-    doors.forEach((o, n) => { const now3 = to === n + 1 && phase !== 'walk' && line >= 0, k = 1 - Math.exp(-dt * 5), p = NOTICE[n][Math.max(0, line)]; o.u.t.value = clock; o.u.lit.value += ((now3 ? 1 : 0) - o.u.lit.value) * k; if (now3) o.u.spot.value.lerp(A4.set(...p), k); });
+    doors.forEach((o, n) => { const now3 = to === n + 1 && phase !== 'walk' && line >= 0, k = 1 - Math.exp(-dt * 5), p = NOTICE[n][Math.max(0, line)]; o.u.t.value = clock; o.u.lit.value += ((now3 ? 1 : 0) - o.u.lit.value) * k; if (now3) { o.u.spot.value.lerp(A4.set(...p), k); o.u.hue.value.lerp(TINT[line], k); } });
     lamps.forEach((l, n) => { l.rotation.z = Math.sin(clock * .8 + n) * .04; });
     petals.forEach((p, n) => { p.y -= p.v * dt; if (p.y < .02) p.y = 7; spot.position.set(p.x + Math.sin(clock * .5 + p.a) * .5, p.y, p.z); spot.rotation.set(clock * p.v * 4 + p.a, clock * p.v * 3, p.a); spot.scale.setScalar(p.s); spot.updateMatrix(); drift.setMatrixAt(n, spot.matrix); }); drift.instanceMatrix.needsUpdate = true;
     gl.render(scene, cam);
   }
-  const A2 = new T.Vector3(), A4 = new T.Vector4();
+  const A2 = new T.Vector3(), A4 = new T.Vector4(), TINT = HUES.map(h => new T.Color(h));
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 
   const el = gl.domElement; el.setAttribute('aria-hidden', 'true');
-  world.updateMatrixWorld(true); host.append(el); size(); draw(0);
+  world.updateMatrixWorld(true); host.append(el); size();
+  // Look into every room once at a tiny size, so all photos and shaders are ready before the walk begins
+  gl.setSize(64, 36, false); for (at of [1, 2, 3, 0]) draw(0); size(); draw(0);
   if (gl.getContext().getError()) throw new Error('WebGL error');
   section.classList.add('is3d'); face2();
   loop = runner(gl, host, draw, size);

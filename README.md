@@ -3,7 +3,7 @@
 A single-page demo site. Plain HTML, CSS and JavaScript, with no build step.
 
 ## Preview
-Run `python3 -m http.server` and visit http://localhost:8000. Opening `index.html` directly also works, but without the 3D model and photo depth, because browsers block those for local files.
+Run `python3 -m http.server` and visit http://localhost:8000. Opening `index.html` directly also works, but shows still photos instead of the moving tours, because browsers block those for local files.
 
 ## Adapting it for a client
 - **Menu, prices, veg / egg / non-veg marks:** `menu.js`
@@ -11,11 +11,13 @@ Run `python3 -m http.server` and visit http://localhost:8000. Opening `index.htm
 - **Excuses, date ideas, occasions, rooms, closing notes:** the lists in `script.js`
 - **Colours and fonts:** the `:root` block in `styles.css`
 - **Photos and textures:** `assets/img/`, keeping the same names. Each photo with depth also has a grey depth map in `assets/img/depth/`; delete the map if you replace the photo and it will show flat.
-- **The 3D café:** `house.js`
+- **The tours:** the places, words and ring positions are in `arrive.js` (services) and `tours.js` (couples and house). Positions are parts of the photo, from its top left corner, so adjust them when you change a photo.
 
 ## How it is built
-- `arrive.js`: the oak doors, the scroll from street to room, floating embers
-- `house.js`: the 3D model that tours the rooms (three.js, in `assets/vendor/`)
+- `arrive.js`: the walk in from the street, which plays by itself, and floating embers
+- `tours.js`: places for couples and the corners of the house
+- `walk.js`: draws those walks through photos, with depth, opening doors and coloured rings
+- `auto.js`: moves the other sections on by themselves, with a pause button
 - `photos.js`: photo depth. `smooth.js`: softer mouse-wheel scrolling
 - With reduced motion, no WebGL or a data saver, everything falls back to still photos and plain layout.
 
@@ -25,4 +27,4 @@ Run `python3 -m http.server` and visit http://localhost:8000. Opening `index.htm
 - The reservation form sends nothing. Connect it to a form service, booking system or WhatsApp.
 
 ## Credits
-Photos from [Unsplash](https://unsplash.com/license) and [Pexels](https://www.pexels.com/license/). Fonts: Caprasimo, Figtree and Kalam (SIL Open Font License). 3D: [three.js](https://threejs.org) (MIT).
+Photos from [Unsplash](https://unsplash.com/license) and [Pexels](https://www.pexels.com/license/). Fonts: Caprasimo, Figtree and Kalam (SIL Open Font License).
