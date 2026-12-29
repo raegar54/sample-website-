@@ -180,7 +180,7 @@ async function api(req, id, ip) {
 }
 
 const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2' };
-const PUBLIC = /^\/(index\.html|cards\.html|styles\.css|(config|menu|site|orders|pay|kitchen|table|depth|scene|photos|forms|hall|walk|auto|ride|motion|smooth)\.js|(img|img\/depth|fonts|vendor)\/[\w-]+\.(jpg|svg|woff2|js))$/;
+const PUBLIC = /^\/(index\.html|cards\.html|styles\.css|pair\.css|(config|menu|site|orders|pay|kitchen|table|depth|scene|photos|forms|hall|walk|auto|ride|motion|smooth|pair)\.js|(img|img\/depth|fonts|vendor)\/[\w-]+\.(jpg|svg|woff2|js))$/;
 http.createServer(async (req, res) => {
   const ip = (TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').pop().trim()) || req.socket.remoteAddress;
   const url = req.url.split('?')[0], m = url.match(/^\/api\/orders(?:\/([0-9a-f]{32})(?:\/(confirm|release|discard))?)?$/), hook = url === '/api/razorpay';

@@ -16,6 +16,7 @@ Plain HTML, CSS and JavaScript, no build step. Run `python3 -m http.server` and 
 | `auto.js` | Moves the sections on by themselves |
 | `motion.js` | If a device has animations turned off, offers a Play button instead |
 | `ride.js` | Plays the whole page from top to bottom, again and again. Any touch stops it for 20 seconds (`REST`). The plan is at the end of `index.html`; remove `Ride.start` there to switch it off |
+| `pair.js`, `pair.css` | The guest’s phone and the kitchen screen together on the main page. A sample that plays itself and sends nothing |
 | `scene.js` | The 3D table card and phone (three.js) |
 | `photos.js` | Real depth in every photo. Uses the maps in `img/depth/` |
 | `hall.js` | The kitchen tour: moves by itself and lights up what each line describes |

@@ -90,6 +90,13 @@ body:has(>.ask) .hello{padding-bottom:calc(max(18px,env(safe-area-inset-bottom))
 .m-foot{margin-top:24px;font-size:15px;color:var(--soft)}
 
 /* Occasions: cards stacked on emerald and gold marbling */
+/* Ordering from the table (pair.js, pair.css) */
+.pair{--pr-ink:#2a140a;--pr-soft:#6b4630;--pr-paper:#fff6e8;--pr-tint:#ffe3bd;--pr-dark:#14453b;--pr-wall:#0d2b26;--pr-accent:#ff7a3c;--pr-on:#2a0d02;--pr-glow:#ffc36b;--pr-ring:#ff4f9a;--pr-body:Figtree,system-ui,sans-serif;width:100%;max-width:1280px;margin-inline:auto}
+.order{background:linear-gradient(#0d2b26b8,#0d2b2680 40%,#0d2b26),url(assets/img/tex-tile.jpg) center/min(1200px,180vw);padding:clamp(80px,9vw,130px) var(--wide);color:var(--cream)}
+.or-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,80px);align-items:end;margin-bottom:clamp(28px,4vw,52px)}.or-head h2{color:var(--honey);margin-bottom:16px}.or-head p{max-width:54ch;font-size:19px}
+.or-card{display:flex;align-items:center;gap:18px;width:340px;padding:16px;border-radius:18px;background:var(--cream);color:var(--ink)}.or-card p{font-size:16px;line-height:1.4}.or-card b{display:block;font:26px var(--head)}.or-card a{display:inline-block;padding:8px 0;font-weight:600}.or-qr{flex:none;width:116px}.or-qr svg{display:block;width:100%;height:auto}
+.or-foot{margin-top:22px;text-align:center;font-size:15px}
+#tableView{min-height:100dvh;padding:0 clamp(12px,3vw,40px) 20px;background:var(--pine);color:var(--cream)}#tableView>header{display:flex;justify-content:space-between;align-items:center;max-width:1280px;margin:auto;padding:12px 0}#tableView>header b{font:24px var(--head)}#tableView>header .btn{min-height:44px;padding:0 16px;font-size:15px}
 .occasions{background:linear-gradient(#0d2b26e6,#0d2b2666 22%,#0d2b2659 80%,#0d2b26),url(assets/img/tex-marble.jpg) center/cover;padding:clamp(80px,10vw,150px) var(--wide) clamp(60px,8vw,120px);color:var(--cream)}
 .o-head{display:grid;gap:14px;margin-bottom:clamp(32px,5vw,64px)}.o-head p{font-size:21px;max-width:40ch}
 .stack article{position:sticky;top:calc(84px + var(--n)*12px);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);min-height:min(560px,74vh);margin-bottom:28px;border-radius:20px;overflow:hidden;background:var(--cream) url(assets/img/tex-paper.jpg);color:var(--ink);box-shadow:0 -10px 40px #04120fb3,inset 0 0 0 1px #fff}
@@ -145,10 +152,11 @@ dialog{border:0;padding:0;margin:auto;width:min(580px,100%);max-width:100%;max-h
 .lightbox{width:auto;max-width:94vw;background:#120803}.lightbox img{width:auto;height:auto;max-width:94vw;max-height:88vh}
 
 .js .rise{opacity:0;transform:translateY(40px);transition:opacity .9s,transform 1s var(--out)}.js .rise.in{opacity:1;transform:none}
+@media(min-width:901px) and (max-width:1020px){.nav nav{gap:17px;font-size:16px}.nav nav a{white-space:nowrap}.logo{white-space:nowrap}.nav .btn{padding:0 15px}}
 @media(max-width:1100px){.w-steps span{display:none}.w-steps button{min-height:44px;align-content:center}.w-steps i{height:7px}}
 @media(max-width:900px){
  .burger{display:block}.nav nav{position:absolute;top:100%;inset-inline:0;flex-direction:column;gap:6px;padding:14px 0 28px;background:#1c0f08;display:none}.nav.open nav{display:flex}
- .excuses,.menu,.house,.lamp,.reserve{grid-template-columns:minmax(0,1fr)}.m-show{display:none}
+ .excuses,.menu,.house,.lamp,.reserve,.or-head{grid-template-columns:minmax(0,1fr)}.m-show{display:none}
  .things{grid-template-columns:repeat(2,minmax(0,1fr))}.c-stage::after{background:linear-gradient(#2b0a1699,#2b0a1600 26%,#2b0a1600 38%,#2b0a16f5 66%)}.c-over{padding-top:84px}.c-card h3{font-size:30px}.c-card p{font-size:17px}.c-card .say{font-size:21px;min-height:0}
  .stack article{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,30vh) auto;top:calc(70px + var(--n)*8px);min-height:0}.stack article:nth-child(2n) .pic{order:0}.stack article>div:not(.pic){gap:11px;padding:20px}.stack p{font-size:17px}
  .h-stage{height:min(440px,54vh);order:1}.h-text{display:contents}.h-text>p{margin:0}#zones{order:2;min-height:0}.frames{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:42vw}.board{grid-template-columns:repeat(2,minmax(0,1fr))}

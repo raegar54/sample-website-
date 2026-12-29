@@ -158,9 +158,9 @@
     const was = document.body.dataset.view;
     document.body.dataset.view = on ? 'table' : kitchen ? 'kitchen' : 'site';
     if (!on) { watching.forEach(f => f()); watching = []; }
-    if (kitchen) { table = 0; scrollTo(0, 0); Kitchen.open(); return; }
+    if (kitchen) { const from = table; $('#kExit').textContent = from ? 'Back to table ' + from : 'Hotel site'; $('#kExit').onclick = () => { location.hash = from ? 'table-' + from : 'order'; }; table = 0; scrollTo(0, 0); Kitchen.open(); return; }
     Kitchen.close();
-    if (!on) { if (was && was !== 'site') document.getElementById(location.hash.slice(1))?.scrollIntoView(); table = 0; return; }
+    if (!on) { if (was && was !== 'site') { const to = document.getElementById(location.hash.slice(1)), go = () => to?.scrollIntoView({ behavior: 'instant' }); go(); requestAnimationFrame(() => requestAnimationFrame(go)); } table = 0; return; }
     table = n; first = HOTEL.payFirst || !!m[2]; $('#tNo').textContent = n;
     cart = Object.fromEntries(Object.entries(store.get(key()) || {}).filter(([id, q]) => byId(id) && q > 0));
     scrollTo({ top: 0, behavior: 'instant' });

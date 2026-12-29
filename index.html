@@ -11,6 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d2b26'/%3E%3Cpath d='M32 10c3 10 14 15 14 27a14 14 0 0 1-28 0c0-6 3-9 6-13 1 4 3 5 4 6 1-7 0-13 4-20z' fill='%23ff6b2c'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/img/out.jpg" as="image">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pair.css">
 <script src="motion.js"></script>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -22,7 +23,7 @@
   <a class="logo" href="#top">Ember &amp; Oak</a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
   <nav id="links" aria-label="Primary">
-    <a href="#couples">For two</a><a href="#dates">Dates</a><a href="#menu">Menu</a><a href="#occasions">Occasions</a><a href="#house">The house</a><a href="#visit">Visit</a>
+    <a href="#couples">For two</a><a href="#dates">Dates</a><a href="#menu">Menu</a><a href="#order">Order</a><a href="#occasions">Occasions</a><a href="#house">The house</a><a href="#visit">Visit</a>
     <a class="btn" href="#reserve">Book a table</a>
   </nav>
 </header>
@@ -107,6 +108,16 @@
   </div>
 </section>
 
+<!-- Order from the table: the guest's phone and the kitchen screen together -->
+<section class="order" id="order">
+  <div class="or-head">
+    <div class="rise"><h2>Order without waving at anyone</h2><p>Every table has a small card. Hold your phone to it, or scan the code, and the menu opens. No app. Order here and watch it land in the kitchen.</p></div>
+    <div class="or-card rise"><div class="or-qr" id="orQr" role="img" aria-label="QR code for table 7"></div><p><b>Table 7</b>Tap or scan to order. Try it with another phone.<a href="#table-7">Open it full screen</a></p></div>
+  </div>
+  <div class="pair" id="pair"></div>
+  <p class="or-foot">A working sample. No order is sent and no money moves.</p>
+</section>
+
 <!-- Every occasion: a stack of photo cards -->
 <section class="occasions" id="occasions">
   <div class="o-head rise"><h2>Bring the good news here</h2><p>And the hard days, the quiet ones, and the ones with sixteen cousins.</p></div>
@@ -182,6 +193,9 @@
 </footer>
 </div>
 
+<!-- What a phone sees after scanning a table's code (#table-7) -->
+<div id="tableView" hidden><header><b>Ember &amp; Oak</b><a class="btn" href="#order">See the website</a></header></div>
+
 <dialog id="dish" aria-label="Dish details"></dialog>
 <dialog class="lightbox" id="lightbox" aria-label="Photo viewer"><button class="x" data-close aria-label="Close">×</button><img alt=""></dialog>
 
@@ -192,6 +206,20 @@
 <script src="walk.js"></script>
 <script src="arrive.js"></script>
 <script src="tours.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="pair.js"></script>
+<script>{
+  // Table ordering. siteUrl: the public address, used in the QR code. Empty means the address the page is opened from.
+  const siteUrl = /claude/.test(location.hostname) ? 'https://raegar54.github.io/sample-website-/' : '', qr = qrcode(0, 'M');
+  qr.addData((siteUrl || location.href.split('#')[0]) + '#table-7'); qr.make(); $('#orQr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  Pair.start({
+    name: 'Ember & Oak', photo: 'assets/img/g-counter.jpg', table: 7, tables: 24, scan: true,
+    items: MENU.map(d => ({ id: d.id, name: d.name, price: d.price, diet: d.diet, group: GROUPS.find(g => g[0] === d.group)[1], photo: `assets/img/${d.img}.jpg` })),
+    links: [['Instagram', '@emberandoak', 'https://www.instagram.com/'], ['Facebook', 'Ember & Oak', 'https://www.facebook.com/'], ['Google review', 'Tell us how we did', 'https://www.google.com/maps'], ['WhatsApp', 'Ask us anything', 'https://wa.me/']],
+    play: ['flatwhite', 'paneer'], // what the sample guest orders
+    others: [[3, 'cooking', 9, { pizza: 1, cooler: 2 }, 'UPI'], [16, 'cooking', 5, { burger: 2, coldbrew: 1 }, ''], [12, 'ready', 14, { cappuccino: 1, croissant: 2 }, ''], [9, 'ready', 11, { tea: 1, tiramisu: 1 }, 'Card']] // table, stage, minutes ago, dishes, paid by
+  });
+}</script>
 <script src="smooth.js"></script>
 <script src="ride.js"></script>
 <script>{
@@ -200,7 +228,7 @@
   Ride.start({
     '#top': { film: true }, '#excuses': { at: '#exAnswer', beats: 6, only: true }, '#couples': { walk: () => window.tours?.cStage }, '#little': { beats: 4 },
     '#dates': { start: () => $('#d-0').click(), at: '.d-in', phone: '#dText', beats: 4, only: true }, '#menu': { at: '#mTabs', top: true, list: '#mList', beats: 3, only: true, parts: [tab('cups'), tab('plates'), tab('sweet')] },
-    '#occasions': { each: '#stack article', beats: 3 }, '#house': { walk: () => window.tours?.hStage, at: '.h-stage' },
+    '#order': { at: '#pair', beats: 11, only: true }, '#occasions': { each: '#stack article', beats: 3 }, '#house': { walk: () => window.tours?.hStage, at: '.h-stage' },
     '#lamp': { start: () => { if ($('#lBtn').getAttribute('aria-pressed') !== 'true') setTimeout(() => $('#lBtn').click(), 2200); } }, '#wall': { beats: 3 }, '#notes': { at: '#nPick', beats: 2 }
   });
 }</script>

@@ -9,6 +9,7 @@
 <meta name="description" content="A palace hotel with a fine-dining restaurant, a garden café and a rooftop bar.">
 <meta name="theme-color" content="#3a0b1c">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pair.css">
 <script src="motion.js"></script>
 </head>
 <body>
@@ -107,13 +108,20 @@
     <fieldset id="payStyle"><legend>How guests pay</legend>
       <label><input type="radio" name="style" value="choice" checked><span>Guest chooses</span></label><label><input type="radio" name="style" value="first"><span>Pay first</span></label>
       <p id="payStyleText" role="status"></p></fieldset>
-    <div class="row"><button class="btn" id="tapBtn">Tap phone to card</button><a class="btn line" id="openTable" href="#table-7">Open table page</a><a class="btn line" href="#kitchen">Kitchen screen</a></div>
+    <div class="row"><button class="btn" id="tapBtn">Tap phone to card</button><a class="btn line" id="openTable" href="#table-7">Open table page</a><a class="btn line" href="#order">See it reach the kitchen</a></div>
     <p class="small">You can also scan the code on this card with your own phone.</p>
   </div>
   <div class="stage" id="stage"><p class="turn-hint">Drag to turn the table</p>
     <div class="tent"><p class="tent-name">Zareen Mahal</p><div class="qr" id="qr"></div><p class="tent-no">Table <b id="tentNo">7</b></p><p class="tent-how"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a7 7 0 0 1 0 7M10 6a11 11 0 0 1 0 12M14 3.5a15 15 0 0 1 0 17"/></svg>Tap or scan to order</p></div>
     <div class="phone" aria-hidden="true"><div class="screen"><img src="img/dastaan.jpg" alt="" loading="lazy"><div class="pop"><b>Zareen Mahal</b><span>Welcome to table <i id="popNo">7</i></span><em>Order from this table</em><small>Instagram · Facebook · Website</small></div></div></div>
   </div>
+</section>
+
+<!-- The guest's phone and the kitchen screen together -->
+<section class="order" id="order">
+  <div class="head rise"><h2>From your phone to our kitchen</h2><p>The guest’s phone and the kitchen screen, working together. Place an order on one and watch it arrive on the other.</p></div>
+  <div class="pair" id="pair"></div>
+  <p class="or-foot">A working sample. No order is sent and no money moves. <a href="#kitchen">Open the kitchen screen in full</a></p>
 </section>
 
 <section class="hosts" id="occasions">
@@ -227,6 +235,14 @@
 <script src="photos.js"></script>
 <script src="walk.js"></script>
 <script src="depth.js"></script>
+<script src="pair.js"></script>
+<script>Pair.start({
+  name: HOTEL.name, photo: 'img/dastaan.jpg', table: 7, tables: HOTEL.tables, tax: HOTEL.taxRate,
+  items: MENU.map(d => ({ id: d.id, name: d.name, price: d.price, diet: d.diet, group: d.course, photo: `img/${d.img}.jpg` })),
+  links: [...HOTEL.links.filter(l => l.url[0] !== '#').map(l => [l.label, l.text, l.url]), ['Website', 'Rooms, dining, events', '#top']],
+  play: ['samosa', 'makhani'], // what the sample guest orders
+  others: [[3, 'cooking', 14, { biryani: 1, cooler: 2 }, 'UPI'], [16, 'cooking', 8, { 'paneer-makhani': 1, thali: 1 }, ''], [12, 'ready', 19, { cappuccino: 2, cake: 1 }, ''], [9, 'ready', 16, { pav: 1, tea: 1 }, 'Card']] // table, stage, minutes ago, dishes, paid by
+});</script>
 <script src="smooth.js"></script>
 <script src="ride.js"></script>
 <script>{
@@ -234,7 +250,7 @@
   const open = (v, d) => () => { $(`#venueTabs [data-venue=${v}]`).click(); $(`#diets [data-diet=${d}]`).click(); };
   Ride.start({
     '#top': { film: true }, '#stay': { at: '#rooms', beats: 4, only: true }, '#dine': { hall: true }, '#menu': { at: '.bar', top: true, beats: 3, only: true, parts: [open('dastaan', 'veg'), open('dastaan', 'non'), open('gulmohar', 'all'), open('saanjh', 'all')] },
-    '#table': { beats: 3 }, '#occasions': { start: () => $('#panels h3 button').click(), at: '#panels', beats: 4, follow: '.panel.open', only: true }, '#moments': { beats: 3 }, '#safe': { beats: 4 }
+    '#table': { beats: 3 }, '#order': { at: '#pair', beats: 11, only: true }, '#occasions': { start: () => $('#panels h3 button').click(), at: '#panels', beats: 4, follow: '.panel.open', only: true }, '#moments': { beats: 3 }, '#safe': { beats: 4 }
   });
 }</script>
 <!-- Keeps typed form values when the hosted preview updates -->

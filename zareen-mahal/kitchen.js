@@ -101,7 +101,6 @@
     $('#kSound').textContent = audio ? 'Sound on' : 'Turn sound on'; $('#kSound').setAttribute('aria-pressed', !!audio);
   };
   $('#kPinForm').onsubmit = e => { e.preventDefault(); Orders.setPin($('#k-pin').value.trim()); $('#k-pin').value = ''; Kitchen.close(); Kitchen.open(); };
-  $('#kExit').onclick = () => { location.hash = 'top'; };
 
   window.Kitchen = {
     open() {

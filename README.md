@@ -20,6 +20,7 @@ Run `python3 -m http.server` and visit http://localhost:8000. Opening `index.htm
 - `auto.js`: moves the other sections on by themselves
 - `motion.js`: if a device has animations turned off, offers a Play button instead
 - `ride.js`: plays the whole page from top to bottom, again and again. Any touch stops it for 20 seconds (`REST`). What it shows in each section is listed at the end of `index.html`. Remove `Ride.start` there to switch it off
+- `pair.js`, `pair.css`: ordering from the table. Shows the guest’s phone and the kitchen screen together, and opens full screen at `#table-7`. A sample: orders stay on the page. Its settings are near the end of `index.html`
 - `photos.js`: photo depth. `smooth.js`: softer mouse-wheel scrolling
 - With reduced motion, no WebGL or a data saver, everything falls back to still photos and plain layout.
 
