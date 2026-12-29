@@ -2,8 +2,8 @@
 window.HOTEL = {
   name: 'Zareen Mahal',
   // Public address of this page. QR codes and NFC tags open siteUrl + "#table-7".
-  // Leave empty to use whatever address the page is opened from.
-  siteUrl: 'https://claude.ai/artifact/FtnYBZi4YwgoU2HUGL8agr',
+  // Empty means the address the page is opened from, which is right on a normal website. The Claude preview needs its own link.
+  siteUrl: typeof location !== 'undefined' && /claude/.test(location.hostname) ? 'https://claude.ai/artifact/FtnYBZi4YwgoU2HUGL8agr' : '',
   tables: 24,
   // false: guests choose to pay now or later. true: the kitchen gets an order only once it is paid.
   // A table address ending in "-prepay" shows the pay-first style on its own, for presentations.
