@@ -35,6 +35,7 @@ function showDish(id, extra = '') {
   const open = on => { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); };
   burger.onclick = () => open(!nav.classList.contains('open'));
   $$('#links a').forEach(a => a.addEventListener('click', () => open(false)));
+  addEventListener('keydown', e => e.key === 'Escape' && open(false));
   const solid = () => nav.classList.toggle('solid', scrollY > 60);
   addEventListener('scroll', solid, { passive: true }); solid();
 

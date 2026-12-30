@@ -35,7 +35,7 @@ void main(){
   };
 
   // box: element to fill. intro: scenes that play once. shots: photos to look round, each with stops. on(state): called whenever the step changes.
-  async function start({ box, base = 'img/', intro = [], shots, aim = () => [0, 0], hold = 3.4, under = 0, tag = null, top = () => 80, on = () => {}, tick = () => {}, loop: again = false }) {
+  async function start({ box, base = 'img/', intro = [], shots, aim = () => [0, 0], hold = 3.4, under = 0, tag = null, top = () => 80, foot = () => -999, on = () => {}, tick = () => {}, loop: again = false }) {
     const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
     if (!gl) throw new Error('No WebGL 2');
     canvas.setAttribute('aria-hidden', 'true');
@@ -120,7 +120,7 @@ void main(){
       const ar = tex[shots[shot].img]?.ar || 1, room = Math.min(1, .86 * eye[2] * T * asp / (stop.r[0] * ar)), ring = stop.r.map(v => v * room); // the ring always fits the screen
       if (mix < 1 && old >= 0 && ready(shots[old])) { oldEye[2] -= dt * .22; cam = at(oldEye); stand(shots[old]); }
       cam = at(eye); if (ready(shots[shot])) stand({ ...shots[shot], grow: [0, 0, under] }, { alpha: ease(mix), lit, spot: [...stop.at, ...ring], hue: stop.hue3 });
-      if (tag) { const X = ((stop.at[0] - .5) * ar - cam[0]) / (cam[2] * T * asp), Y = (.5 - stop.at[1] + ring[1] * 1.12 - cam[1]) / (cam[2] * T), w = box.clientWidth, h = box.clientHeight, m = tag.offsetWidth / 2 + 10, y = (1 - Y) / 2 * h, low = y - tag.offsetHeight < top(asp), below = y + 2.24 * ring[1] / (2 * cam[2] * T) * h; tag.style.transform = `translate(${cut((X + 1) / 2 * w, m, w - m)}px,${low ? below : y}px) translate(-50%,${low ? 0 : -100}%)`; tag.style.opacity = lit; }
+      if (tag) { const X = ((stop.at[0] - .5) * ar - cam[0]) / (cam[2] * T * asp), Y = (.5 - stop.at[1] + ring[1] * 1.12 - cam[1]) / (cam[2] * T), w = box.clientWidth, h = box.clientHeight, m = tag.offsetWidth / 2 + 10, y = (1 - Y) / 2 * h, low = y - tag.offsetHeight < top(asp), below = y + 2.24 * ring[1] / (2 * cam[2] * T) * h; tag.style.transform = `translate(${cut((X + 1) / 2 * w, m, w - m)}px,${Math.min(low ? below : y, h - foot(asp) - (low ? tag.offsetHeight : 0))}px) translate(-50%,${low ? 0 : -100}%)`; tag.style.opacity = lit; }
     };
 
     // Runs only while on screen. If a device cannot keep up, the picture gets a little softer instead of slower.

@@ -24,6 +24,7 @@ main>section>*{max-width:1240px;margin-inline:auto}
 .field input,.field select,.field textarea,#tSearch{width:100%;min-height:48px;padding:10px 14px;border:1px solid #c79aa3;border-radius:10px;background:#fff;color:var(--ink);font-size:16px;font-weight:400}
 
 .nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad);color:#fff;transition:background .3s}
+.nav::before{content:"";position:absolute;inset:0 0 -44px;z-index:-1;background:linear-gradient(#12081fd9,#12081f99 55%,#12081f00);pointer-events:none;transition:opacity .3s}.nav.solid::before,.nav.open::before{opacity:0}
 .nav.solid,.nav.open{background:#4a0a24f5} /* not fully solid: some browsers clip 3D pictures under a solid bar */
 .logo{font:26px var(--head);text-decoration:none}
 .nav nav{display:flex;align-items:center;gap:28px}.nav nav a:not(.btn){text-decoration:none;padding:10px 0}.nav nav a:not(.btn):hover{color:var(--gold)}
@@ -110,6 +111,7 @@ dialog[open]{animation:up .35s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{trans
 body[data-view=table]{background:var(--rose)}
 .t-top{position:relative;height:220px;color:#fff}.t-top::after{content:"";position:absolute;inset:0;background:linear-gradient(#3a0b1c55,#3a0b1ce6)}.t-top>div{position:absolute;z-index:1;left:20px;bottom:18px}.t-top h1{font-size:48px}
 .t-close{position:absolute;z-index:1;right:14px;top:14px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #fff9;background:#3a0b1c99}
+.t-sample{padding:10px 16px;background:var(--garnet);color:#fff;font-size:15px;line-height:1.35;text-align:center}#welcome .t-sample{border-radius:12px}
 .t-help{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 16px 0}.t-help button{min-height:48px;border:0;border-radius:12px;background:var(--rose);font-weight:600;font-size:15px}
 #tStatus{margin:14px 16px 0;padding:16px;border-radius:14px;background:var(--garnet);color:var(--rose)}#tStatus ol{list-style:none;padding:0;margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:14px}#tStatus li{border-top:4px solid #ffffff40;padding-top:6px}#tStatus>div+div{margin-top:16px}#tStatus>p{margin-top:12px}#tStatus li.on{border-color:var(--gold);color:#fff}
 .t-sticky{position:sticky;top:0;z-index:3;background:var(--white);padding:14px 16px 10px;display:grid;gap:10px}
@@ -168,7 +170,7 @@ main>.walk{padding:0;background:#4a0d28;height:150vh;height:150lvh}main>.walk>.d
 .ask{position:fixed;z-index:30;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:12px 12px 12px 20px;border-radius:18px;background:#2a0a15;color:#fff;box-shadow:0 0 0 2px var(--gold),0 16px 50px #000a;font-size:16px;line-height:1.35}.ask button{min-height:48px;border:0;border-radius:12px;font:inherit;font-weight:600}.ask .go{padding:0 20px;background:var(--gold);color:#2a0a15;white-space:nowrap}.ask .no{width:44px;background:none;color:#fff;font-size:24px}@media(max-width:600px){.ask{gap:8px;padding-left:16px;width:calc(100vw - 24px)}.ask span{flex:1}}
 body:has(>.ask) .hero-in{padding-bottom:calc(max(18px,env(safe-area-inset-bottom)) + 104px)} /* room for it under the first buttons */
 .dish.hot,.trio .hot,.room.hot .ph{outline:4px solid var(--hue);outline-offset:4px;box-shadow:0 0 48px var(--hue)}.dish,.trio figure,.room .ph{transition:outline-color .3s,box-shadow .5s}.dish.hot{border-radius:12px}
-.s-two li,.ticks li{transition:background .4s,box-shadow .4s}.s-two .hot,.ticks .hot{background:var(--hue);color:var(--ink);box-shadow:0 0 0 8px var(--hue),0 0 40px var(--hue);border-radius:2px;border-color:#0000}.ticks .hot{background:var(--garnet);color:var(--hue);box-shadow:0 0 0 8px var(--garnet)}
+.s-two li{transition:background .4s,box-shadow .4s}.ticks li{transition:box-shadow .4s}.s-two .hot,.ticks .hot{background:var(--hue);color:var(--ink);box-shadow:0 0 0 8px var(--hue),0 0 40px var(--hue);border-radius:2px;border-color:#0000}.ticks .hot{background:var(--garnet);color:var(--hue);box-shadow:0 0 0 8px var(--garnet)}
 
 /* The way in */
 section.arrive{position:relative;padding:0;background:#12081f;color:#fff;overflow:hidden}section.arrive>*{max-width:none;margin:0}.film,.film>*{position:absolute;inset:0;width:100%;height:100%}.walking>canvas{animation:fade .8s both}@keyframes fade{from{opacity:0}}

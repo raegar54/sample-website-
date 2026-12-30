@@ -97,6 +97,8 @@ body:has(>.ask) .hello{padding-bottom:calc(max(18px,env(safe-area-inset-bottom))
 .or-card{display:flex;align-items:center;gap:18px;width:340px;padding:16px;border-radius:18px;background:var(--cream);color:var(--ink)}.or-card p{font-size:16px;line-height:1.4}.or-card b{display:block;font:26px var(--head)}.or-card a{display:inline-block;padding:8px 0;font-weight:600}.or-qr{flex:none;width:116px}.or-qr svg{display:block;width:100%;height:auto}
 .or-foot{margin-top:22px;text-align:center;font-size:15px}
 #tableView{min-height:100dvh;padding:0 clamp(12px,3vw,40px) 20px;background:var(--pine);color:var(--cream)}#tableView>header{display:flex;justify-content:space-between;align-items:center;max-width:1280px;margin:auto;padding:12px 0}#tableView>header b{font:24px var(--head)}#tableView>header .btn{min-height:44px;padding:0 16px;font-size:15px}
+.t-sample{max-width:1280px;margin:0 auto 12px;font-size:15px;line-height:1.35}
+@media(max-width:1000px){#tableView .pr-phone,#tableView .pr-board{height:clamp(440px,calc(100svh - 216px),660px)}} /* leaves room for the sample line */
 .occasions{background:linear-gradient(#0d2b26e6,#0d2b2666 22%,#0d2b2659 80%,#0d2b26),url(assets/img/tex-marble.jpg) center/cover;padding:clamp(80px,10vw,150px) var(--wide) clamp(60px,8vw,120px);color:var(--cream)}
 .o-head{display:grid;gap:14px;margin-bottom:clamp(32px,5vw,64px)}.o-head p{font-size:21px;max-width:40ch}
 .stack article{position:sticky;top:calc(84px + var(--n)*12px);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);min-height:min(560px,74vh);margin-bottom:28px;border-radius:20px;overflow:hidden;background:var(--cream) url(assets/img/tex-paper.jpg);color:var(--ink);box-shadow:0 -10px 40px #04120fb3,inset 0 0 0 1px #fff}

@@ -8,7 +8,8 @@ window.Pair = (() => {
   let o, root, phone, board, tabs, table, screen, cart, note, way, diet, orders, calls, side, nid = 1, idle = 0, touched = 0;
   const dish = id => o.items.find(d => d.id === id), lines = c => Object.entries(c).map(([id, n]) => ({ d: dish(id), n }));
   const sum = c => { const net = lines(c).reduce((a, l) => a + l.d.price * l.n, 0), tax = Math.round(net * (o.tax || 0)); return { net, tax, all: net + tax }; }, count = c => Object.values(c).reduce((a, b) => a + b, 0);
-  const mine = () => orders.filter(x => x.mine), due = () => mine().filter(x => !x.paid);
+  const mine = () => orders.filter(x => x.mine), due = () => mine().filter(x => !x.paid && !x.cash);
+  const askCash = () => { if (!calls.some(c => c.mine && c.what === 'Bill, cash')) calls.push({ id: nid++, table, mine: true, what: 'Bill, cash' }); }; // one call covers every cash order still open
 
   function fresh() {
     screen = 'hello'; cart = {}; note = ''; way = ''; diet = 'all'; calls = []; side = 'guest'; idle = 0;
@@ -56,7 +57,7 @@ window.Pair = (() => {
   const flash = x => { const e = board.querySelector(`[data-ticket="${x.id}"]`); if (!e) return; e.classList.add('in'); const b = board.getBoundingClientRect(), r = e.getBoundingClientRect(); if (r.top < b.top + 60 || r.bottom > b.bottom) board.scrollBy({ top: r.top - b.top - 90, behavior: 'smooth' }); };
   function place(paid) {
     const x = { id: nid++, table, mine: true, status: 'new', at: Date.now(), items: cart, note: note.trim(), paid: paid && way !== 'Cash' ? way : '', cash: paid && way === 'Cash' };
-    orders.push(x); cart = {}; note = ''; way = ''; screen = 'status'; draw(); flash(x);
+    orders.push(x); if (x.cash) askCash(); cart = {}; note = ''; way = ''; screen = 'status'; draw(); flash(x);
   }
   function move(id) {
     const x = orders.find(x => x.id === +id); if (!x) return; x.status = NEXT[x.status][0]; if (x.status === 'served' && !x.mine) orders = orders.filter(y => y !== x);
@@ -70,9 +71,9 @@ window.Pair = (() => {
     else if (d.dietIs) { diet = d.dietIs; draw(); }
     else if (d.way) { way = d.way; draw(); }
     else if (d.pay) place(d.pay === 'now');
-    else if ('settle' in d) { due().forEach(x => { if (way === 'Cash') x.cash = true; else x.paid = way; }); if (way === 'Cash' && !calls.some(c => c.mine && c.what === 'Bill, cash')) calls.push({ id: nid++, table, mine: true, what: 'Bill, cash' }); way = ''; draw(); }
+    else if ('settle' in d) { due().forEach(x => { if (way === 'Cash') x.cash = true; else x.paid = way; }); if (way === 'Cash') askCash(); way = ''; draw(); }
     else if (d.call) { calls.push({ id: nid++, table, mine: true, what: d.call }); draw(); }
-    else if (d.done) { const c = calls.find(c => c.id === +d.done); if (c?.what === 'Bill, cash') mine().forEach(x => { if (x.cash) x.paid = 'cash'; }); calls = calls.filter(y => y !== c); draw(); }
+    else if (d.done) { const c = calls.find(c => c.id === +d.done); if (c?.what === 'Bill, cash') mine().forEach(x => { if (x.cash && !x.paid) x.paid = 'cash'; }); calls = calls.filter(y => y !== c); draw(); }
     else if (d.move) move(d.move);
   }
 

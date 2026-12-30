@@ -146,8 +146,11 @@
   $('#tWifi').innerHTML = `<span><b>Wi-Fi: ${HOTEL.wifi.network}</b><br>Password: ${HOTEL.wifi.password}</span><button>Copy</button>`;
   $('#tWifi button').onclick = () => navigator.clipboard.writeText(HOTEL.wifi.password).then(() => toast('Password copied')).catch(() => toast('Press and hold the password to copy it'));
 
+  // Told on opening, and kept at the top of the page. Not shown when server.js runs for real guests.
+  const SAMPLE = HOTEL.api ? '' : '<p class="t-sample">Sample page. The hotel, menu and prices are made up. No payment is taken.</p>';
+  $('#tableView .t-top').insertAdjacentHTML('afterend', SAMPLE);
   function welcome() {
-    $('#welcome').innerHTML = `<div class="ph"><img src="img/dastaan.jpg" alt=""></div><div class="in"><h2>Welcome to table ${table}</h2><p>Order from here whenever you are ready.</p><button class="btn" data-close>See the menu</button><div class="links">${linkCards()}</div></div>`;
+    $('#welcome').innerHTML = `<div class="ph"><img src="img/dastaan.jpg" alt=""></div><div class="in">${SAMPLE}<h2>Welcome to table ${table}</h2><p>Order from here whenever you are ready.</p><button class="btn" data-close>See the menu</button><div class="links">${linkCards()}</div></div>`;
     $('#welcome').showModal();
   }
   function route() {
