@@ -36,7 +36,11 @@ function showDish(id, extra = '') {
   burger.onclick = () => open(!nav.classList.contains('open'));
   $$('#links a').forEach(a => a.addEventListener('click', () => open(false)));
   addEventListener('keydown', e => e.key === 'Escape' && open(false));
-  const solid = () => nav.classList.toggle('solid', scrollY > 60);
+  // The sample line sits above the bar at the top of the page, then scrolls away
+  const note = $('#sampleNote'), lift = () => { nav.style.top = Math.max(0, note.offsetHeight - scrollY) + 'px'; };
+  const size = () => { document.documentElement.style.setProperty('--note', note.offsetHeight + 'px'); lift(); };
+  size(); addEventListener('resize', size); document.fonts?.ready.then(size); addEventListener('hashchange', () => setTimeout(size));
+  const solid = () => { nav.classList.toggle('solid', scrollY > 60); lift(); };
   addEventListener('scroll', solid, { passive: true }); solid();
 
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: .1 });
