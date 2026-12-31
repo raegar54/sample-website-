@@ -72,7 +72,7 @@
     try { await Orders.setStatus(pending.id, 'new', { paid: true, demo: true }); pending = null; $('#pay').close(); }
     catch { $('#payDemo p').textContent = 'That did not save. Please try again.'; }
   };
-  $('#payDemoNo').onclick = () => { $('#payDemo').hidden = true; $('#payForm').hidden = false; };
+  $('#payDemoNo').onclick = () => { $('#payDemo').hidden = true; $('#payForm').hidden = false; $('#payBtn').disabled = false; };
 
   // held: the kitchen is waiting for this payment. onlineOnly: hide cash, machine and room.
   // b: { table, orders: [ids], lines: [{ dish, qty }], placed(billId) }

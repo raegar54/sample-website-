@@ -122,7 +122,7 @@ $('#lBtn').onclick = () => { const on = $('#lBtn').getAttribute('aria-pressed') 
   const form = $('#form'), d = new Date(), pad = n => String(n).padStart(2, '0');
   $('#f-what').innerHTML = OCCASIONS.map(o => `<option>${o}</option>`).join('');
   $('#f-date').min = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; $('#year').textContent = d.getFullYear();
-  form.addEventListener('submit', e => { e.preventDefault(); $('#msg').textContent = `Thank you, ${$('#f-name').value.trim()}. This is a demo, so no table has been booked.`; form.reset(); });
+  form.addEventListener('submit', e => { e.preventDefault(); const n = $('#f-name'), name = n.value.trim(); if (!name) { n.value = ''; $('#msg').textContent = 'Please type your name.'; n.reportValidity(); return; } $('#msg').textContent = `Thank you, ${name}. This is a demo, so no table has been booked.`; form.reset(); });
 }
 
 // ---------- Notes to take home ----------

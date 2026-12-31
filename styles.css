@@ -151,7 +151,7 @@ footer{background:#120803;color:#e5cdb0;text-align:center;padding:64px var(--pad
 dialog{border:0;padding:0;margin:auto;width:min(580px,100%);max-width:100%;max-height:92dvh;overflow:auto;border-radius:20px;background:var(--cream) url(assets/img/tex-paper.jpg);color:var(--ink)}dialog::backdrop{background:#120803d1}dialog[open]{animation:rise .4s var(--out)}
 .x{position:absolute;right:12px;top:12px;z-index:3;width:46px;height:46px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:26px;line-height:1}
 #dish .pic{height:min(330px,40dvh)}.story{padding:26px;display:grid;gap:12px}.story h2{font-size:40px;color:#b43a08}.price{font:26px var(--head)}#dish dl{display:grid;grid-template-columns:auto minmax(0,1fr)}#dish dt,#dish dd{margin:0;padding:10px 0;border-top:2px dotted #2a140a33}#dish dt{padding-right:22px;color:var(--soft)}
-.lightbox{width:auto;max-width:94vw;background:#120803}.lightbox img{width:auto;height:auto;max-width:94vw;max-height:88vh}
+.lightbox{width:fit-content;max-width:94vw;background:#120803}.lightbox img{width:auto;height:auto;max-width:94vw;max-height:88vh}
 
 .js .rise{opacity:0;transform:translateY(40px);transition:opacity .9s,transform 1s var(--out)}.js .rise.in{opacity:1;transform:none}
 @media(min-width:901px) and (max-width:1020px){.nav nav{gap:17px;font-size:16px}.nav nav a{white-space:nowrap}.logo{white-space:nowrap}.nav .btn{padding:0 15px}}

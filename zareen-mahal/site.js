@@ -124,7 +124,9 @@ function showDish(id, extra = '') {
   $('#b-date').min = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   $('#book').addEventListener('submit', e => {
     e.preventDefault();
-    $('#bookMsg').textContent = `Thank you, ${$('#b-name').value.trim()}. This is a demo, so no request was sent.`;
+    const field = $('#b-name'), name = field.value.trim();
+    if (!name) { field.value = ''; $('#bookMsg').textContent = 'Please type your name.'; field.reportValidity(); return; }
+    $('#bookMsg').textContent = `Thank you, ${name}. This is a demo, so no request was sent.`;
     e.target.reset();
   });
   $('#footPhone').textContent = HOTEL.phone;
